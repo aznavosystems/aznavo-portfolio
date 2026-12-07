@@ -34,6 +34,23 @@ html:has(body[data-page="company"]){overflow-x:hidden}
 [data-page="company"] .company-secure{color:#09244f;background:radial-gradient(ellipse at 75% 56%,#8edaff55,transparent 39%),linear-gradient(115deg,#fff 0%,#f2f9ff 48%,#e7f4ff 100%)}
 [data-page="company"] .company-secure:before{opacity:.27;background-image:linear-gradient(#4b9eea12 1px,transparent 1px),linear-gradient(90deg,#4b9eea12 1px,transparent 1px)}
 [data-page="company"] .company-secure h2{color:#071b48}
+/* Phase 19 — equal, accessible CEO portrait cards. */
+[data-page="company"] .company-team-note{display:none}
+[data-page="company"] .company-founders{align-items:stretch}
+[data-page="company"] .company-founder{height:100%;display:flex;flex-direction:column;border-color:#1b5b91;background:#061b3b;box-shadow:0 18px 42px #0624542b;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+[data-page="company"] .company-founder:hover{transform:translateY(-5px);border-color:#51baff;box-shadow:0 24px 52px #087fd43b}
+[data-page="company"] .company-founder-art{height:clamp(270px,27vw,370px);min-height:270px;flex:1 0 auto;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;background:radial-gradient(ellipse at 50% 78%,#188ae766 0,transparent 48%),linear-gradient(145deg,#04142f 0%,#082856 54%,#061b3c 100%)}
+[data-page="company"] .company-founder-art:before{top:65%;opacity:.55}
+[data-page="company"] .company-founder-art:after{top:76%;opacity:.35}
+[data-page="company"] .company-founder-portrait{position:relative;z-index:1;display:block;width:min(94%,370px);height:100%;max-height:370px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 24px #008de53b);transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease}
+[data-page="company"] .company-founder:hover .company-founder-portrait{transform:translateY(-3px) scale(1.025);filter:drop-shadow(0 18px 28px #18a7ff66)}
+[data-page="company"] .company-founder-index{z-index:2;color:#9cddff}
+[data-page="company"] .company-founder-copy{min-height:82px;padding:15px 17px;border-top:1px solid #2d6eaa88;background:linear-gradient(100deg,#061b3b,#0b2c57)}
+[data-page="company"] .company-founder-copy h3{color:#fff;font-size:clamp(16px,1.45vw,19px);text-wrap:balance}
+[data-page="company"] .company-founder-copy p{color:#c5dcf2;font-size:14px;line-height:1.4}
+[data-page="company"] .company-founder-mark{color:#50baff}
+@media(max-width:640px){[data-page="company"] .company-founders{grid-template-columns:1fr;gap:15px}[data-page="company"] .company-founder{border-radius:17px}[data-page="company"] .company-founder-art{height:clamp(275px,86vw,350px);min-height:275px}[data-page="company"] .company-founder-portrait{width:min(94%,350px);max-height:350px}[data-page="company"] .company-founder-copy{min-height:78px;padding:13px 15px}[data-page="company"] .company-founder-copy h3{font-size:17px}[data-page="company"] .company-founder-copy p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){[data-page="company"] .company-founder,[data-page="company"] .company-founder-portrait{transition:none}}
 [data-page="company"] .company-secure .company-eyebrow{color:#0870ce}
 [data-page="company"] .company-secure-copy>p:not(.company-eyebrow){color:#435b78}
 [data-page="company"] .company-secure-copy li{min-height:48px;padding:9px 12px;border:1px solid #cce4f7;border-radius:13px;color:#18375d;background:linear-gradient(135deg,#ffffffd9,#f1f8ffb8);box-shadow:0 7px 20px #226ca512;backdrop-filter:blur(8px)}
