@@ -21,7 +21,9 @@ assets/brand-v5/industries.png
 assets/brand-v5/network.png
 assets/brand-v5/products.png
 assets/brand-v5/solutions.png
-scripts
+scripts/*
+!scripts/build-site.cjs
+!scripts/prerender-shared-footers.cjs
 
 # Original PNG masters retained in Git; runtime pages now use optimized WebP/JPEG derivatives.
 assets/brand-v5/aznavo-one-ai-panorama.png

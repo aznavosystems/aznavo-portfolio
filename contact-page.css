@@ -219,6 +219,11 @@ body[data-page="contact"] .hero-annotation {
   letter-spacing: -.035em;
   text-wrap: balance;
 }
+@media (min-width: 901px) {
+  body[data-page="contact"] .contact-section-kicker { min-height: 1.55em; }
+  body[data-page="contact"] .contact-details-block h2,
+  body[data-page="contact"] .contact-expert-block h2 { min-height: 1.14em; }
+}
 .contact-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .contact-detail-card {
   position: relative;

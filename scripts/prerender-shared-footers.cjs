@@ -1,0 +1,216 @@
+const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+let origin = process.env.AZNAVO_PRERENDER_BASE_URL || '';
+const chromePath = process.env.CHROME_PATH;
+let ownedServer;
+const mimeTypes = {
+  '.avif': 'image/avif', '.css': 'text/css; charset=utf-8', '.gif': 'image/gif',
+  '.html': 'text/html; charset=utf-8', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2'
+};
+const mainPages = new Set([
+  'index.html', 'solutions.html', 'securecloud.html', 'software-saas.html',
+  'ia-ocr.html', 'products.html', 'industries.html', 'cybersecurity.html',
+  'cloud-ai.html', 'company.html', 'contact.html'
+]);
+
+function getContentRange(html) {
+  const startTag = /<div\b(?=[^>]*\bid=["']page-content["'])[^>]*>/i.exec(html);
+  if (!startTag) return null;
+  const tags = /<\/?div\b[^>]*>/gi;
+  tags.lastIndex = startTag.index;
+  let depth = 0;
+  let match;
+  while ((match = tags.exec(html))) {
+    if (/^<\//.test(match[0])) depth--;
+    else if (!/\/\s*>$/.test(match[0])) depth++;
+    if (depth === 0) return { start: startTag.index, end: tags.lastIndex };
+  }
+  throw new Error('Could not find the closing page-content element.');
+}
+
+function getHeroRange(html) {
+  const match = /<section\b(?=[^>]*\bclass=["'][^"']*\bpage-hero\b[^"']*["'])[^>]*>[\s\S]*?<\/section>/i.exec(html);
+  return match ? { start: match.index, end: match.index + match[0].length } : null;
+}
+
+async function getPageFiles() {
+  const files = [];
+  for (const folder of ['', 'en', 'fr']) {
+    const dir = path.join(root, folder);
+    let entries;
+    try { entries = await fs.readdir(dir, { withFileTypes: true }); }
+    catch { continue; }
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+      if (!mainPages.has(entry.name) && !/^product-[\w-]+\.html$/.test(entry.name)) continue;
+      files.push(path.join(dir, entry.name));
+    }
+  }
+  return files;
+}
+
+async function startStaticPreview() {
+  ownedServer = http.createServer((req, res) => {
+    if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
+    let pathname;
+    try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+    catch { res.writeHead(400); res.end(); return; }
+    if (pathname === '/') pathname = '/index.html';
+    const file = path.resolve(root, `.${pathname}`);
+    const relative = path.relative(root, file);
+    if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || relative.split(path.sep).some(part => part.startsWith('.') || ['api', 'node_modules', 'scripts', 'tests', 'artifacts'].includes(part))) {
+      res.writeHead(404); res.end(); return;
+    }
+    fsSync.stat(file, (error, stat) => {
+      if (error || !stat.isFile()) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': mimeTypes[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      if (req.method === 'HEAD') res.end();
+      else fsSync.createReadStream(file).pipe(res);
+    });
+  });
+  await new Promise((resolve, reject) => {
+    ownedServer.once('error', reject);
+    ownedServer.listen(0, '127.0.0.1', resolve);
+  });
+  const address = ownedServer.address();
+  origin = `http://127.0.0.1:${address.port}`;
+}
+
+async function main() {
+  if (!origin) await startStaticPreview();
+  let browser;
+  try {
+    browser = await chromium.launch({
+      headless: true,
+      ...(chromePath ? { executablePath: chromePath } : {}),
+      args: ['--no-sandbox']
+    });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const response = await page.goto(`${origin}/contact.html?lang=en`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    if (!response?.ok()) throw new Error(`Cannot load shared footer source at ${origin} (HTTP ${response?.status()})`);
+    await page.waitForFunction(() => document.body.classList.contains('site-ready') && document.querySelector('.site-footer[data-shared-footer="true"]'), null, { timeout: 30000 });
+    const canonicalParts = await page.locator('.site-footer').evaluate(footer => {
+      const parts = [...footer.children].filter(node => node.matches('.footer-main, .footer-bottom'));
+      for (const part of parts) {
+        part.querySelectorAll('[data-copy], [data-nav]').forEach(node => { node.textContent = ''; });
+        part.querySelectorAll('[data-copy-placeholder]').forEach(node => { node.setAttribute('placeholder', ''); });
+        part.querySelectorAll('[data-copy-aria-label]').forEach(node => node.removeAttribute('aria-label'));
+        part.querySelectorAll('[aria-current]').forEach(node => node.removeAttribute('aria-current'));
+        part.querySelectorAll('.active').forEach(node => node.classList.remove('active'));
+        part.querySelectorAll('[style]').forEach(node => node.removeAttribute('style'));
+        part.removeAttribute('style');
+      }
+      return parts.map(node => node.outerHTML).join('');
+    });
+    if (!canonicalParts.includes('footer-main') || !canonicalParts.includes('footer-bottom')) {
+      throw new Error('The shared footer source did not expose both canonical sections.');
+    }
+
+    const files = await getPageFiles();
+    let updated = 0;
+    for (const file of files) {
+      const original = await fs.readFile(file, 'utf8');
+      const relative = path.relative(root, file).split(path.sep).join('/');
+      const lang = relative.startsWith('fr/') ? 'fr' : 'en';
+      const url = new URL(relative, `${origin}/`);
+      url.searchParams.set('lang', lang);
+      const pageResponse = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      if (!pageResponse?.ok()) throw new Error(`Cannot render ${relative} (HTTP ${pageResponse?.status()})`);
+      await page.waitForFunction(() => document.body.classList.contains('site-ready') && document.querySelector('#page-content'), null, { timeout: 30000 });
+      const rendered = await page.locator('#page-content').evaluate((container, stableIdPrefix) => {
+        const clone = container.cloneNode(true);
+        // Swiper generates random wrapper IDs and notification nodes at runtime.
+        // Keep the accessible carousel structure deterministic in checked-in HTML.
+        clone.querySelectorAll('.swiper-notification').forEach(node => node.remove());
+        clone.querySelectorAll('.swiper-wrapper').forEach((wrapper, index) => {
+          const previousId = wrapper.id;
+          const stableId = `${stableIdPrefix}-swiper-wrapper-${index + 1}`;
+          if (previousId) {
+            clone.querySelectorAll('*').forEach(node => {
+              for (const attribute of [...node.attributes]) {
+                if (attribute.value.includes(previousId)) {
+                  node.setAttribute(attribute.name, attribute.value.split(previousId).join(stableId));
+                }
+              }
+            });
+          }
+          wrapper.id = stableId;
+        });
+        clone.querySelectorAll('[style]').forEach(node => {
+          ['opacity', 'transform', 'translate', 'rotate', 'scale', 'visibility', 'clip-path', 'filter', 'animation-play-state', 'cursor'].forEach(property => node.style.removeProperty(property));
+          if (!node.getAttribute('style')?.trim()) node.removeAttribute('style');
+        });
+        clone.dataset.staticContent = 'true';
+        clone.dataset.staticContentLang = document.documentElement.lang;
+        return { html: clone.outerHTML, lang: document.documentElement.lang };
+      }, `${lang}-${path.basename(relative, '.html')}`);
+      const renderedHero = await page.locator('.page-hero').evaluate(hero => {
+        const clone = hero.cloneNode(true);
+        if (document.body.dataset.page === 'home') {
+          const title = clone.querySelector('.hero-content h1');
+          if (title) {
+            const words = title.textContent.trim().split(/\s+/);
+            title.replaceChildren(...words.flatMap((word, index) => {
+              const span = document.createElement('span');
+              span.className = 'hero-word';
+              span.textContent = word;
+              return index < words.length - 1 ? [span, document.createTextNode(' ')] : [span];
+            }));
+          }
+        }
+        clone.querySelectorAll('[style]').forEach(node => {
+          ['opacity', 'transform', 'translate', 'rotate', 'scale', 'visibility', 'clip-path', 'filter', 'animation-play-state'].forEach(property => node.style.removeProperty(property));
+          if (!node.getAttribute('style')?.trim()) node.removeAttribute('style');
+        });
+        return clone.outerHTML;
+      });
+      if (!renderedHero) throw new Error(`Missing .page-hero in ${relative}`);
+      const contentRange = getContentRange(original);
+      if (!contentRange) throw new Error(`Missing #page-content in ${relative}`);
+      const localizedBody = original.match(/<body\b[^>]*>/i);
+      if (!localizedBody) throw new Error(`Missing body tag in ${relative}`);
+      const oldBodyTag = localizedBody[0];
+      const newBodyTag = /\bdata-static-lang=/.test(oldBodyTag)
+        ? oldBodyTag.replace(/\bdata-static-lang=(?:"[^"]*"|'[^']*')/i, `data-static-lang="${rendered.lang}"`)
+        : oldBodyTag.replace(/>$/, ` data-static-lang="${rendered.lang}">`);
+      let next = original.slice(0, localizedBody.index) + newBodyTag + original.slice(localizedBody.index + oldBodyTag.length);
+      const heroRange = getHeroRange(next);
+      if (!heroRange) throw new Error(`Missing .page-hero source in ${relative}`);
+      next = next.slice(0, heroRange.start) + renderedHero + next.slice(heroRange.end);
+      const adjustedRange = getContentRange(next);
+      next = next.slice(0, adjustedRange.start) + rendered.html + next.slice(adjustedRange.end);
+      const footerMatch = original.match(/<footer\b(?=[^>]*\bclass=(?:"[^"]*\bsite-footer\b[^"]*"|'[^']*\bsite-footer\b[^']*'))[^>]*>[\s\S]*?<\/footer>/i);
+      if (!footerMatch) continue;
+      const replacement = await page.evaluate(({ oldFooter, sharedParts }) => {
+        const parsed = new DOMParser().parseFromString(oldFooter, 'text/html');
+        const footer = parsed.querySelector('footer.site-footer');
+        if (!footer) throw new Error('Could not parse a site footer.');
+        const retained = [...footer.children].filter(node => !node.matches('.footer-main, .footer-bottom'));
+        footer.replaceChildren(...retained);
+        footer.insertAdjacentHTML('beforeend', sharedParts);
+        footer.dataset.sharedFooter = 'true';
+        return footer.outerHTML;
+      }, { oldFooter: footerMatch[0], sharedParts: canonicalParts });
+      const footerRange = /<footer\b(?=[^>]*\bclass=(?:"[^"]*\bsite-footer\b[^"]*"|'[^']*\bsite-footer\b[^']*'))[^>]*>[\s\S]*?<\/footer>/i.exec(next);
+      const withFooter = next.slice(0, footerRange.index) + replacement + next.slice(footerRange.index + footerRange[0].length);
+      if (withFooter !== original) {
+        await fs.writeFile(file, withFooter, 'utf8');
+        updated++;
+      }
+    }
+    console.log(`Pre-render processed ${files.length} canonical FR/EN pages; rewrote ${updated} changed files.`);
+  } finally {
+    await browser?.close();
+    if (ownedServer) await new Promise(resolve => ownedServer.close(resolve));
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

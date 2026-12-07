@@ -5,6 +5,8 @@
   "description": "AZNAVO Systems international corporate website",
   "scripts": {
     "dev": "node --env-file-if-exists=.env.local dev-server.js",
+    "build": "node scripts/build-site.cjs",
+    "site:prerender": "node scripts/prerender-shared-footers.cjs",
     "pages:generate": "node scripts/build-corporate-pages.js",
     "products:generate": "node scripts/build-product-pages.js",
     "home:assets": "node scripts/build-home-art.js",

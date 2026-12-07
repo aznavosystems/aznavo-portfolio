@@ -67,6 +67,12 @@ function addMobileImageSources(root=document){
   let activeHomeScene = 0;
   const headlineMarkup=text=>text.split(/\s+/).map(word=>`<span class="hero-word">${escape(word)}</span>`).join(' ');
   const scrollTop = () => window.scrollY || window.pageYOffset;
+  const afterFirstPaint = callback => {
+    const schedule = () => ('requestIdleCallback' in window
+      ? requestIdleCallback(callback, { timeout: 900 })
+      : setTimeout(callback, 120));
+    requestAnimationFrame(() => requestAnimationFrame(schedule));
+  };
   const nav = $('nav.main-nav'), menu = $('.menu-toggle'), header = $('.site-header');
   const setCopy = () => {
     document.documentElement.lang = lang;
@@ -121,12 +127,12 @@ function addMobileImageSources(root=document){
     if(route==='industries'){hero.querySelector('.hero-webgl')?.remove();hero.querySelector('.hero-graphic-grid')?.remove();hero.querySelector('.hero-meta')?.remove();hero.querySelector('.hero-annotation')?.remove();if(!hero.querySelector('.industry-breadcrumb'))hero.insertAdjacentHTML('afterbegin',`<nav class="industry-breadcrumb" aria-label="Breadcrumb"><a href="index.html">${escape(tx('home'))}</a><span aria-hidden="true">›</span><span>${escape(tx('industries'))}</span></nav>`);else hero.querySelector('.industry-breadcrumb span:last-child').textContent=tx('industries');}
     if(route==='cybersecurity'){hero.querySelector('.hero-webgl')?.remove();hero.querySelector('.hero-graphic-grid')?.remove();hero.querySelector('.hero-meta')?.remove();hero.querySelector('.hero-annotation')?.remove();if(!hero.querySelector('.cybersecurity-breadcrumb'))hero.insertAdjacentHTML('afterbegin',`<nav class="cybersecurity-breadcrumb" aria-label="Breadcrumb"><a href="index.html">${escape(tx('home'))}</a><span aria-hidden="true">›</span><span>${escape(tx('cybersecurity'))}</span></nav>`);else hero.querySelector('.cybersecurity-breadcrumb span:last-child').textContent=tx('cybersecurity');if(!hero.querySelector('.cybersecurity-hero-brand'))hero.insertAdjacentHTML('beforeend','<span class="cybersecurity-hero-brand" aria-hidden="true"><img src="assets/brand-home/aznavo-logo.png" alt=""></span>');if(!hero.querySelector('.cyber-hero-dynamics'))hero.insertAdjacentHTML('beforeend','<div class="cyber-hero-dynamics" aria-hidden="true"><span class="cyber-hero-orbit"></span><span class="cyber-hero-orbit cyber-hero-orbit-inner"></span><i class="cyber-hero-tile cyber-hero-tile-1"></i><i class="cyber-hero-tile cyber-hero-tile-2"></i><i class="cyber-hero-tile cyber-hero-tile-3"></i><i class="cyber-hero-tile cyber-hero-tile-4"></i><i class="cyber-hero-tile cyber-hero-tile-5"></i><i class="cyber-hero-tile cyber-hero-tile-6"></i></div>');}
     if(route==='cloud'){hero.querySelector('.hero-webgl')?.remove();hero.querySelector('.hero-graphic-grid')?.remove();hero.querySelector('.hero-meta')?.remove();hero.querySelector('.hero-annotation')?.remove();if(!hero.querySelector('.cloud-breadcrumb'))hero.insertAdjacentHTML('afterbegin',`<nav class="cloud-breadcrumb" aria-label="Breadcrumb"><a href="index.html">${escape(tx('home'))}</a><span aria-hidden="true">›</span><span>${escape(tx('cloud'))}</span></nav>`);else hero.querySelector('.cloud-breadcrumb span:last-child').textContent=tx('cloud');}
-    $('.hero-eyebrow .eyebrow-text').textContent = dual(scene.eyebrow);
+    const eyebrow=$('.hero-eyebrow .eyebrow-text'),eyebrowText=dual(scene.eyebrow);if(eyebrow.textContent!==eyebrowText)eyebrow.textContent=eyebrowText;
     const heroTitle=$('.hero-content h1');
     if(route==='solutions'&&window.SOLUTIONS_CONTENT)heroTitle.innerHTML=window.SOLUTIONS_CONTENT.hero.lines[lang==='en'?0:1].map(line=>`<span class="solution-hero-line"><span>${escape(line)}</span></span>`).join('');
     else if(route==='software-saas'&&window.SOFTWARE_SAAS_CONTENT)heroTitle.innerHTML=window.SOFTWARE_SAAS_CONTENT.hero.lines[lang==='en'?0:1].map(line=>`<span class="software-hero-line"><span>${escape(line)}</span></span>`).join('');
-    else heroTitle.textContent = dual(scene.title);
-    $('.hero-lead').textContent = dual(scene.desc);
+    else{const titleText=dual(scene.title);if(heroTitle.textContent!==titleText)heroTitle.textContent=titleText;}
+    const heroLead=$('.hero-lead'),leadText=dual(scene.desc);if(heroLead.textContent!==leadText)heroLead.textContent=leadText;
     const softwareClaim=$('.software-hero-claim');if(softwareClaim)softwareClaim.textContent=lang==='en'?'Powerful and scalable business applications.':'Des applications métiers performantes et évolutives.';
     const aiClaim=$('.ia-ocr-hero-claim');if(aiClaim)aiClaim.textContent=lang==='en'?'Unlock new possibilities for your documents.':'Donnez une nouvelle dimension à vos documents.';
     const heroImage=$('.hero-image');
@@ -217,6 +223,9 @@ function addMobileImageSources(root=document){
         </div>
       </section>
       <section class="products-contact-band"><div class="products-contact-inner"><h2>${escape(tx('catalogCtaTitle'))}</h2><div class="products-contact-actions"><a class="button button-light" href="contact.html">${escape(tx('catalogDiscuss'))}${arrowSvg('right')}</a><a class="button button-outline" href="contact.html?demo=1">${escape(tx('catalogRequestDemoCta'))}${arrowSvg('right')}</a></div></div></section>`;
+    initProductsCatalogInteractions();
+  }
+  function initProductsCatalogInteractions(){
     $('.site-footer .footer-cta-band')?.remove();
     const grid=$('.products-grid'),search=$('.products-search-input'),clear=$('.products-search-clear'),resultCount=$('.products-result-count'),empty=$('.products-empty'),buttons=$$('.products-filter'),cardsEls=$$('.product-catalog-card');
     let selected='all';
@@ -303,7 +312,7 @@ function addMobileImageSources(root=document){
     let body = '';
     if (kind === 'mission') body = `<div class="mission-layout"><div class="mission-title"><p class="mini-eyebrow">${escape(dual(s.eyebrow))}</p><h2>${escape(dual(s.h))}</h2></div><span class="mission-rule" aria-hidden="true"></span><p class="mission-copy">${escape(dual(s.p))}</p></div>`;
     else if (kind === 'statement') body = `<div class="statement-layout">${heading}${sceneMark(s.scene || 'orbit')}</div>`;
-    else if (kind === 'capabilities' && route==='home') body = `<div class="home-section-heading"><p class="mini-eyebrow">${escape(dual(s.eyebrow))}</p><h2>${escape(dual(s.h))}</h2></div><div class="expertise-grid">${s.cards.map((card,j)=>`<article class="expertise-card"><span class="expertise-icon" aria-hidden="true"><img src="assets/brand-home/expertise-${['software-saas','cloud-infrastructure','cybersecurity','artificial-intelligence','ocr-automation','network-engineering'][j]}-3d.webp" alt="" loading="lazy">${expertiseIcon(j)}</span><h3>${escape(card[lang==='en'?0:2])}</h3><p>${escape(card[lang==='en'?1:3])}</p><ul class="expertise-features"><li>${escape(expertiseDetails[j].features[lang==='en'?0:1][0])}</li><li>${escape(expertiseDetails[j].features[lang==='en'?0:1][1])}</li></ul><a class="expertise-more" href="${['software-saas.html','cloud-ai.html','cybersecurity.html','ia-ocr.html','ia-ocr.html','solutions.html'][j]}">${escape(tx('expertiseLearnMore'))}<span aria-hidden="true">${arrowSvg('right')}</span></a></article>`).join('')}</div>`;
+    else if (kind === 'capabilities' && route==='home') body = `<div class="home-section-heading"><p class="mini-eyebrow">${escape(dual(s.eyebrow))}</p><h2>${escape(dual(s.h))}</h2></div><div class="expertise-grid">${s.cards.map((card,j)=>`<article class="expertise-card"><span class="expertise-icon" aria-hidden="true"><img src="assets/brand-home/expertise-${['software-saas','cloud-infrastructure','cybersecurity','artificial-intelligence','ocr-automation','network-engineering'][j]}-3d.webp" alt="" loading="lazy">${expertiseIcon(j)}</span><h3>${escape(card[lang==='en'?0:2])}</h3><p>${escape(card[lang==='en'?1:3])}</p><ul class="expertise-features"><li>${escape(expertiseDetails[j].features[lang==='en'?0:1][0])}</li><li>${escape(expertiseDetails[j].features[lang==='en'?0:1][1])}</li></ul><a class="expertise-more" href="${['software-saas.html','cloud-ai.html','cybersecurity.html','ia-ocr.html','ia-ocr.html','solutions.html'][j]}">${escape(tx('expertiseLearnMore'))}<span class="visually-hidden"> ${escape(card[lang==='en'?0:2])}</span><span aria-hidden="true">${arrowSvg('right')}</span></a></article>`).join('')}</div>`;
     else if (kind === 'securecloud') body = `<div class="securecloud-section"><div class="securecloud-copy"><p class="mini-eyebrow">${escape(dual(s.eyebrow))}</p><h2>${escape(dual(s.h))}</h2><h3>${escape(dual(s.claim))}</h3><p>${escape(dual(s.p))}</p><a class="button button-light" href="${escape(s.link)}">${escape(dual(s.linkText))}<span>${arrowSvg('right')}</span></a></div><div class="securecloud-object" aria-hidden="true"></div><ul class="securecloud-benefits">${s.benefits.map((b,j)=>`<li><span class="securecloud-benefit-icon">${expertiseIcon(j+6)}</span><strong>${escape(dual(b))}</strong><i class="securecloud-benefit-arrow" aria-hidden="true">${arrowSvg('right')}</i></li>`).join('')}</ul></div>`;
     else if (kind === 'saas') body = `<div class="home-section-heading home-heading-row"><div><p class="mini-eyebrow">${escape(dual(s.eyebrow))}</p><h2>${escape(dual(s.h))}</h2></div><a href="products.html" class="text-link">${escape(dual(s.linkText))}<span>${arrowSvg('right')}</span></a></div>${saasCarousel(s.cards)}`;
     else if (kind === 'ai-ocr') body = `<div class="ai-ocr-layout"><figure class="ai-ocr-image" aria-hidden="true"></figure><div class="ai-ocr-copy"><p class="mini-eyebrow">${escape(dual(s.eyebrow))}</p><h2>${escape(dual(s.h))}</h2><p>${escape(dual(s.p))}</p><ul>${s.checks.map((x,j)=>`<li><span class="ai-feature-icon" aria-hidden="true">${aiOcrIcon(j)}</span>${escape(dual(x))}</li>`).join('')}</ul></div></div>`;
@@ -378,6 +387,9 @@ function addMobileImageSources(root=document){
     const detail=selected?`<section class="industry-detail-panel" id="sector-details"><div><p class="mini-eyebrow">${escape(tx('industryNeeds'))}</p><h2>${escape(dual(selected.title))}</h2><p>${escape(dual(selected.description))}</p></div><div><p class="mini-eyebrow">${escape(tx('industrySolutions'))}</p><ul>${dual(selected.solutions).map(value=>`<li>${escape(value)}</li>`).join('')}</ul><a class="button button-primary" href="contact.html?sector=${encodeURIComponent(selected.slug)}">${escape(tx('industryDiscuss'))}${arrowSvg('right')}</a></div></section>`:'';
     const benefitHtml=features.map((entry,index)=>`<article class="industry-benefit" data-reveal><span class="industry-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${industryGlyphs[index]}</svg></span><div><h3>${escape(tx(entry[0]))}</h3><p>${escape(tx(entry[1]))}</p></div></article>`).join('');
     $('#page-content').innerHTML=`<section class="industry-secure-feature" id="industry-securecloud"><div class="industry-secure-art" aria-hidden="true"></div><div class="industry-secure-copy"><a class="industry-secure-brand" href="securecloud.html"><span class="industry-secure-mark">☁</span><strong>AZNAVO SecureCloud</strong></a><span class="industry-flagship">${escape(tx('industryFlagship'))}</span><h2>${escape(tx('industrySecureTitle'))}</h2><p>${escape(tx('industrySecureBody'))}</p></div><div class="industry-secure-points">${securePoints.map((point,index)=>`<div data-reveal><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${secureGlyphs[index]}</svg></span>${escape(point)}</div>`).join('')}</div><div class="industry-secure-actions"><a class="button button-primary" href="securecloud.html">${escape(tx('industrySecure'))}${arrowSvg('right')}</a><a class="button button-glass" href="contact.html?product=SecureCloud&demo=1">${escape(tx('industryRequest'))}${arrowSvg('right')}</a></div></section><section class="industry-benefits" aria-label="${escape(tx('industryAdvantages'))}">${benefitHtml}</section><section class="industry-catalog" id="industry-catalog"><header class="industry-catalog-heading"><div><p class="mini-eyebrow">${escape(tx('industryCatalogEyebrow'))}</p><h2>${escape(tx('industryCatalogTitle'))}</h2></div><label class="industry-search"><span class="industry-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.3 4.3"/></svg></span><input type="search" class="industry-search-input" placeholder="${escape(tx('industrySearch'))}" aria-label="${escape(tx('industrySearch'))}"><button type="button" class="industry-search-clear" aria-label="${escape(tx('industrySearchClear'))}" hidden>×</button></label></header><div class="industry-filter-list" role="group" aria-label="${escape(tx('industryFilter'))}">${tx('industryFilters').map((label,index)=>`<button class="industry-filter${index===0?' is-active':''}" type="button" data-category="${['all','business','professional','finance','health','education','industry','mobility','technology'][index]}" aria-pressed="${index===0}">${escape(label)}<b>${index===0?industryCatalog.length:industryCatalog.filter((_,itemIndex)=>categories[itemIndex]===['all','business','professional','finance','health','education','industry','mobility','technology'][index]).length}</b></button>`).join('')}</div><p class="industry-result-count" aria-live="polite">${industryCatalog.length} ${lang==='en'?'industries':'secteurs'}</p><div class="industry-page-grid">${cards}</div><p class="industry-no-results" hidden>${escape(tx('industryNoResults'))}</p></section>${detail}<section class="industry-contact-band"><div><p class="mini-eyebrow">${escape(tx('industryCtaEyebrow'))}</p><h2>${escape(tx('industryCtaTitle'))}</h2></div><div class="industry-contact-actions"><a class="button button-light" href="contact.html">${escape(tx('industryDiscuss'))}${arrowSvg('right')}</a><a class="button button-outline" href="contact.html?demo=1">${escape(tx('industryRequest'))}${arrowSvg('right')}</a></div></section>`;
+    initIndustriesPageInteractions();
+  }
+  function initIndustriesPageInteractions(){
     $('.site-footer .footer-cta-band')?.remove();
     const input=$('.industry-search-input'),clear=$('.industry-search-clear'),count=$('.industry-result-count'),empty=$('.industry-no-results'),filterButtons=$$('.industry-filter'),cardsEls=$$('.industry-page-card');let selectedCategory='all';const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
     const applyFilters=animate=>{let visible=0;const query=normalize(input.value);cardsEls.forEach(card=>{const show=(selectedCategory==='all'||card.dataset.industryCategory===selectedCategory)&&(!query||normalize(card.dataset.search).includes(query));card.hidden=!show;if(show)visible++;});count.textContent=`${visible} ${lang==='en'?'industries':'secteurs'}`;clear.hidden=!input.value;empty.hidden=visible>0;if(animate&&window.gsap&&!reducedMotion)window.gsap.fromTo(cardsEls.filter(card=>!card.hidden),{opacity:0,y:15},{opacity:1,y:0,duration:.34,stagger:.025,ease:'power2.out',overwrite:true});};
@@ -421,6 +433,9 @@ function addMobileImageSources(root=document){
     const commitments=c.commitments.map((item,i)=>`<article class="cyber-commitment" data-reveal><span class="cyber-commitment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cyberCommitmentGlyphs[i]}</svg></span><div><h3>${escape(item[0])}</h3><p>${escape(item[1])}</p></div></article>`).join('');
     const twinPoints=c.twinPoints.map((point,i)=>`<li data-reveal><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>${escape(point)}</li>`).join('');
     $('#page-content').innerHTML=`<section class="cyber-secure-feature" id="cyber-securecloud"><div class="cyber-secure-copy" data-reveal><a class="cyber-product-name" href="securecloud.html"><span class="cyber-product-cloud" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 18h11a4 4 0 0 0 .3-8 6.5 6.5 0 0 0-12.2-1.2A4.7 4.7 0 0 0 7 18Z"/></svg></span><strong>AZNAVO SecureCloud</strong></a><span class="cyber-flagship">${escape(c.flagship)}</span><h2>${escape(c.secureTitle)}</h2><p>${escape(c.secureBody)}</p><div class="cyber-secure-actions"><a class="button button-primary" href="securecloud.html">${escape(c.discover)}${arrowSvg('right')}</a><a class="button button-light" href="contact.html?product=SecureCloud&demo=1">${escape(c.demo)}${arrowSvg('right')}</a></div></div><div class="cyber-secure-art" role="img" aria-label="AZNAVO SecureCloud, holographic secure cloud"><img class="cyber-secure-logo" src="assets/brand-home/aznavo-logo.png" alt="" aria-hidden="true"><span class="cyber-secure-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M12 14v3"/></svg></span><span class="cyber-art-orbit"><i></i></span></div><ul class="cyber-secure-points">${securePoints}</ul></section><section class="cyber-expertise-section" id="cyber-expertise"><header class="cyber-section-heading" data-reveal><p class="mini-eyebrow">${escape(c.expertiseEyebrow)}</p><h2>${escape(c.expertiseTitle)}</h2><p>${escape(c.expertiseIntro)}</p></header><div class="cyber-expertise-grid">${cards}</div></section><section class="cyber-twin-panel"><div class="cyber-twin-copy" data-reveal><p class="mini-eyebrow">${escape(c.twinEyebrow)}</p><h2>CyberTwin</h2><p>${escape(c.twinBody)}</p><a class="button button-light" href="product-cybertwin.html">${escape(c.twinLink)}${arrowSvg('right')}</a></div><div class="cyber-twin-art" role="img" aria-label="CyberTwin — cube holographique de cybersécurité"><span class="cyber-twin-orbit cyber-twin-orbit-one"></span><span class="cyber-twin-orbit cyber-twin-orbit-two"></span></div><ul class="cyber-twin-points">${twinPoints}</ul></section><section class="cyber-commitments"><div class="cyber-commitments-inner">${commitments}</div></section><section class="cyber-contact-band"><div class="cyber-contact-wave" aria-hidden="true"></div><div class="cyber-contact-inner"><h2 data-reveal>${escape(c.ctaTitle)}</h2><div class="cyber-contact-actions" data-reveal><a class="button button-light" href="contact.html?product=Cybersecurity">${escape(c.discuss)}${arrowSvg('right')}</a><a class="button button-outline" href="contact.html?product=Cybersecurity&demo=1">${escape(c.ctaDemo)}${arrowSvg('right')}</a></div></div></section>`;
+    initCybersecurityInteractions();
+  }
+  function initCybersecurityInteractions(){
     $('.site-footer .footer-cta-band')?.remove();
     if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reducedMotion)$$('.cyber-expertise-card').forEach(card=>card.addEventListener('pointermove',event=>{const r=card.getBoundingClientRect();card.style.setProperty('--spot-x',`${event.clientX-r.left}px`);card.style.setProperty('--spot-y',`${event.clientY-r.top}px`);card.style.setProperty('--tilt-x',`${-(event.clientY-r.top)/r.height*2.2}deg`);card.style.setProperty('--tilt-y',`${(event.clientX-r.left)/r.width*2.8}deg`);},{passive:true}));
   }
@@ -444,11 +459,24 @@ function addMobileImageSources(root=document){
       <section class="cloud-ai-expertise" id="cloud-expertise"><header class="cloud-ai-heading" data-reveal><p class="mini-eyebrow">${escape(c.expertiseEyebrow)}</p><h2>${escape(c.expertiseTitle)}</h2><p>${escape(c.expertiseLead)}</p></header><div class="cloud-ai-grid">${cards}</div></section>
       <section class="cloud-ai-benefits"><div class="cloud-ai-benefits-inner">${benefits}</div></section>
       <section class="cloud-ai-cta"><div class="cloud-ai-cta-wave" aria-hidden="true"></div><div class="cloud-ai-cta-inner"><h2 data-reveal>${escape(c.ctaTitle)}</h2><div class="cloud-ai-cta-actions" data-reveal><a class="button button-light" href="contact.html?product=Cloud%20%26%20AI">${escape(c.discuss)}${arrowSvg('right')}</a><a class="button button-outline" href="contact.html?product=Cloud%20%26%20AI&demo=1">${escape(c.demoCta)}${arrowSvg('right')}</a></div></div></section>`;
+    initCloudAiInteractions();
+  }
+  function initCloudAiInteractions(){
     $('.site-footer .footer-cta-band')?.remove();
     if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reducedMotion)$$('.cloud-ai-card').forEach(card=>card.addEventListener('pointermove',event=>{const r=card.getBoundingClientRect();card.style.setProperty('--spot-x',`${event.clientX-r.left}px`);card.style.setProperty('--spot-y',`${event.clientY-r.top}px`);card.style.setProperty('--tilt-x',`${-(event.clientY-r.top)/r.height*1.7}deg`);card.style.setProperty('--tilt-y',`${(event.clientX-r.left)/r.width*2}deg`);},{passive:true}));
   }
-  function renderContent() {
-    if(isProductPage){renderProductContent();return;}
+  function renderContent(force = false) {
+    const pageContent = $('#page-content');
+    if (!pageContent) return;
+    if (!force && pageContent.dataset.staticContent === 'true' && pageContent.dataset.staticContentLang === lang) {
+      if(route==='products')initProductsCatalogInteractions();
+      else if(route==='industries')initIndustriesPageInteractions();
+      else if(route==='cybersecurity')initCybersecurityInteractions();
+      else if(route==='cloud')initCloudAiInteractions();
+      document.body.dataset.staticLang = lang;
+      return;
+    }
+    if(isProductPage){renderProductContent();pageContent.dataset.staticContentLang=lang;document.body.dataset.staticLang=lang;return;}
     const page = pages[route];
     if(route==='cybersecurity'){renderCybersecurityPage();}
     else if(route==='cloud'&&window.CLOUD_AI_CONTENT){renderCloudAiPage();}
@@ -462,6 +490,8 @@ function addMobileImageSources(root=document){
       const rest=[];for(const node of nodes){if(['approach','commitments'].includes(node.dataset.section))pair.append(node);else rest.push(node);}if(pair.children.length)rest.push(pair);$('#page-content').replaceChildren(...rest);
     }else $('#page-content').replaceChildren(...page.sections.filter(s=>s.kind!=='cta').map(renderSection));
     const panel = $('.contact-panel'); if (panel) panel.hidden = route !== 'contact';
+    pageContent.dataset.staticContentLang = lang;
+    document.body.dataset.staticLang = lang;
   }
   let companyRevealObserver;
   function installCompanyReveals(){
@@ -485,7 +515,9 @@ function addMobileImageSources(root=document){
     }),{rootMargin:'0px 0px -6% 0px',threshold:.08});
     targets.forEach(node=>contactRevealObserver.observe(node));
   }
-  setCopy(); renderContent(); setCopy(); addMobileImageSources(document); document.body.classList.add('site-ready'); installCompanyReveals(); installContactReveals();
+  // Dynamic sections render through tx()/dual(), so repeating the full-page
+  // translation pass only forces an unnecessary style/layout pass.
+  setCopy(); renderContent(); addMobileImageSources(document); document.body.classList.add('site-ready'); installCompanyReveals(); installContactReveals();
   // Pause decorative CSS loops when a page section is well outside the viewport.
   // ScrollTrigger continues to own the scroll-linked motion and reduced-motion
   // users never receive the continuous loops in the first place.
@@ -513,20 +545,24 @@ function addMobileImageSources(root=document){
     if(!isHome&&route!=='solutions'&&route!=='software-saas'&&route!=='industries'&&route!=='cybersecurity'&&route!=='cloud')return;
     const selectors=isHome?'.mission-title,.mission-copy,.mission-rule,.expertise-card,.securecloud-copy,.securecloud-benefits li,.ai-ocr-copy>*,.ai-ocr-art,.approach-step,.commitment-item,.footer-callout,.footer-cta-band>.button,.footer-main>*':route==='solutions'?'.hero-eyebrow,.hero-content h1,.hero-lead,.hero-actions>.button,.solutions-intro h2,.solutions-intro p,.solutions-intro-rule,.solutions-capability-card,.solutions-globe-art,.solutions-approach-copy>*,.solutions-sector-card,.solutions-process-step,.solutions-value-copy>*,.solutions-value-art,.solutions-value-benefit,.solutions-contact-inner>*':route==='industries'?'.hero-eyebrow,.hero-content h1,.hero-lead,.hero-actions>.button,.industry-benefit,.industry-page-card,.industry-secure-copy>*,.industry-secure-points>*,.industry-secure-actions>*,.industry-contact-band>*,.industry-contact-actions>.button':route==='cybersecurity'?'.cybersecurity-breadcrumb,.hero-eyebrow,.hero-content h1,.hero-lead,.hero-actions>.button,.cyber-secure-copy>*,.cyber-secure-art,.cyber-secure-points>*,.cyber-section-heading>*,.cyber-expertise-card,.cyber-twin-copy>*,.cyber-twin-panel,.cyber-twin-art,.cyber-twin-points>*,.cyber-commitment,.cyber-contact-inner>*':route==='cloud'?'.hero-eyebrow,.hero-content h1,.hero-lead,.hero-actions>.button,.cloud-ai-secure-copy>*,.cloud-ai-secure-art,.cloud-ai-secure-points>*,.cloud-ai-one-copy>*,.cloud-ai-one-points>*,.cloud-ai-chip-scene,.cloud-ai-heading>*,.cloud-ai-card,.cloud-ai-benefit,.cloud-ai-cta-inner>*':'.hero-eyebrow,.hero-content h1,.hero-lead,.hero-actions>.button,.software-reveal,.software-benefit-card,.software-category,.software-capability,.software-app-card,.software-sector-card,.software-process-step,.software-process-line i,.software-contact-inner>*';
     const targets=$$(selectors);
-    const armed=new WeakSet();
+    const armed=new WeakSet(),pending=new Set();let fallbackTimer=0;
     const forceVisible=element=>{if(!element.isConnected)return;element.style.setProperty('opacity','1','important');element.style.setProperty('visibility','visible','important');element.style.setProperty('transform','none','important');element.style.setProperty('clip-path','none','important');};
+    const flushFallback=()=>{
+      fallbackTimer=0;const reveal=[];
+      pending.forEach(element=>{if(!element.isConnected)return;const style=getComputedStyle(element);if(Number(style.opacity)<.98||style.visibility==='hidden')reveal.push(element);});
+      pending.clear();if(reveal.length)requestAnimationFrame(()=>reveal.forEach(forceVisible));
+    };
     const arm=(element,immediate=false)=>{
       if(armed.has(element))return;
       armed.add(element);
       if(immediate){forceVisible(element);return;}
-      window.setTimeout(()=>{if(!element.isConnected)return;const style=getComputedStyle(element);if(Number(style.opacity)<.98||style.visibility==='hidden')forceVisible(element);},route==='cybersecurity'||route==='cloud'?850:2400);
+      pending.add(element);if(!fallbackTimer)fallbackTimer=window.setTimeout(flushFallback,route==='cybersecurity'||route==='cloud'?850:2400);
     };
     const inspect=()=>targets.forEach(element=>{const rect=element.getBoundingClientRect();if(rect.bottom<0)arm(element,true);else if(rect.top<innerHeight&&rect.bottom>0)arm(element);});
     if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){observer.unobserve(entry.target);arm(entry.target);}}),{threshold:.01});targets.forEach(element=>observer.observe(element));}
     addEventListener('scroll',inspect,{passive:true});
     inspect();
   }
-  installHomeVisibilityFallback();
   function initPremiumSectionInteractions(){
     if(!isHome){
       if(route==='software-saas')$$('.software-glass-card').forEach(card=>{
@@ -563,7 +599,6 @@ function addMobileImageSources(root=document){
     $$('.securecloud-benefits li').forEach(card=>bindGlass(card,$('.securecloud-benefit-arrow',card)));
     $$('.commitment-item').forEach(card=>{const image=$('.commitment-icon img',card),icon=$('.commitment-icon',card);if(image){const ready=()=>icon.classList.add('image-ready');if(image.complete&&image.naturalWidth)ready();else{image.addEventListener('load',ready,{once:true});image.addEventListener('error',()=>image.remove(),{once:true});}}bindGlass(card,icon);});
   }
-  initPremiumSectionInteractions();
   function splitHeadingLines(heading, className){
     if(!heading||heading.dataset.motionLines)return [];
     const words=heading.textContent.trim().split(/\s+/),measure=document.createElement('span');
@@ -589,8 +624,12 @@ function addMobileImageSources(root=document){
         approach(section){const line=$('.approach-track i',section),steps=$$('.approach-step',section),vertical=matchMedia('(max-width:760px)').matches;gsap.fromTo(line,vertical?{scaleY:0}:{scaleX:0},vertical?{scaleY:1,ease:'none',scrollTrigger:{trigger:section,start:'top 70%',end:'bottom 72%',scrub:true}}:{scaleX:1,ease:'none',scrollTrigger:{trigger:section,start:'top 70%',end:'bottom 72%',scrub:true}});gsap.fromTo(steps,{x:vertical?-18:0,y:vertical?0:18,opacity:0},{x:0,y:0,opacity:1,duration:.64,stagger:.14,ease:'power3.out',scrollTrigger:{trigger:section,start:'top 75%',once:true},onComplete(){gsap.set(steps,{clearProps:'transform,opacity'});}});gsap.fromTo($$('.approach-connector',section),{scale:.6,opacity:.35},{scale:1,opacity:1,duration:.44,stagger:.14,delay:.2,ease:'back.out(1.8)',scrollTrigger:{trigger:section,start:'top 73%',once:true}});},
         commitments(section){const cards=$$('.commitment-item',section),icons=$$('.commitment-icon img',section),trigger={trigger:section,start:'top 78%',once:true};cards.forEach((card,i)=>gsap.fromTo(card,{x:i%2?-24:24,y:18,opacity:0,rotateX:3,transformPerspective:850},{x:0,y:0,opacity:1,rotateX:0,duration:.7,delay:i*.13,ease:'power3.out',scrollTrigger:trigger,onComplete(){gsap.set(card,{clearProps:'transform,opacity'});}}));icons.forEach((icon,i)=>gsap.fromTo(icon,{scale:.76,rotateY:-15,y:8},{scale:1,rotateY:0,y:0,duration:.6,delay:.14+i*.13,ease:'back.out(1.7)',scrollTrigger:trigger,onComplete(){gsap.set(icon,{clearProps:'transform'});}}));}
       };
-      $$('.content-section').forEach(section=>{const init=rules[section.dataset.section];if(init)init(section);});
-      gsap.fromTo('.footer-cta-band > *:not(.footer-wave)',{y:24,opacity:0},{y:0,opacity:1,duration:.72,stagger:.09,scrollTrigger:{trigger:'.footer-cta-band',start:'top 82%',once:true},onComplete:()=>gsap.set('.footer-cta-band > *:not(.footer-wave)',{clearProps:'transform,opacity'})});
+      const sections=$$('.content-section').filter(section=>rules[section.dataset.section]);
+      if('IntersectionObserver'in window){
+        const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;observer.unobserve(entry.target);rules[entry.target.dataset.section](entry.target);}),{rootMargin:'320px 0px'});
+        sections.forEach(section=>observer.observe(section));
+        const callout=$('.footer-cta-band');if(callout){const footerObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;footerObserver.disconnect();gsap.fromTo('.footer-cta-band > *:not(.footer-wave)',{y:24,opacity:0},{y:0,opacity:1,duration:.72,stagger:.09,scrollTrigger:{trigger:'.footer-cta-band',start:'top 82%',once:true},onComplete:()=>gsap.set('.footer-cta-band > *:not(.footer-wave)',{clearProps:'transform,opacity'})});}),{rootMargin:'320px 0px'});footerObserver.observe(callout);}
+      }else{sections.forEach(section=>rules[section.dataset.section](section));}
     }else if(route==='cybersecurity'){
       const cyberTrigger=(selector,start='top 82%')=>({trigger:selector,start,once:true}),cyberMobile=matchMedia('(max-width:1000px)').matches;
       const heroParts=$('.hero-content>*');gsap.fromTo(heroParts,{x:(i)=>i<2?-28:0,y:(i)=>i>1?12:0,opacity:0},{x:0,y:0,opacity:1,duration:.72,stagger:.1,ease:'power3.out',onComplete:()=>gsap.set(heroParts,{clearProps:'transform,opacity'})});
@@ -683,8 +722,11 @@ function addMobileImageSources(root=document){
     reveal('.footer-newsletter input,.footer-newsletter button',{from:{y:8,scale:.97},duration:.48,stagger:.08});
     reveal('.footer-bottom>span,.footer-bottom nav',{from:{y:8},duration:.42,stagger:.08});
   }
-    initFooterMotion();
-    ScrollTrigger.refresh();
+    const footer=$('.site-footer');
+    if(footer&&'IntersectionObserver'in window){
+      const footerObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;footerObserver.disconnect();initFooterMotion();}),{rootMargin:'320px 0px'});
+      footerObserver.observe(footer);
+    }else initFooterMotion();
   }
   let responsiveHeroMotion;
   function initHeroMotion(){
@@ -694,7 +736,7 @@ function addMobileImageSources(root=document){
     responsiveHeroMotion.add({compact:'(max-width:760px)',tablet:'(min-width:761px) and (max-width:1200px)',wide:'(min-width:1201px)'},context=>{
       gsap.registerPlugin(ScrollTrigger);
       const compact=context.conditions.compact,title=$('.hero-content h1');
-      if(isHome){title.innerHTML=headlineMarkup(title.innerText);gsap.fromTo('.hero-word',{yPercent:115,opacity:0},{yPercent:0,opacity:1,duration:.78,stagger:.055,ease:'power3.out',delay:.12});}
+      if(isHome){if(!title.querySelector('.hero-word'))title.innerHTML=headlineMarkup(title.innerText);gsap.fromTo('.hero-word',{yPercent:115,opacity:0},{yPercent:0,opacity:1,duration:.78,stagger:.055,ease:'power3.out',delay:.12});}
       else if(route==='solutions'){gsap.fromTo('.solution-hero-line>span',{yPercent:110,opacity:0},{yPercent:0,opacity:1,duration:.78,stagger:.12,ease:'power3.out',delay:.13});gsap.fromTo('.hero-content',{x:-18,opacity:0},{x:0,opacity:1,duration:.7,delay:.16,ease:'power2.out'});}
       else if(route==='software-saas'){gsap.fromTo('.software-hero-line>span',{yPercent:115,opacity:0},{yPercent:0,opacity:1,duration:.88,stagger:.13,ease:'power3.out',delay:.16});gsap.fromTo('.hero-content',{x:-26,opacity:0},{x:0,opacity:1,duration:.82,delay:.16,ease:'power3.out'});gsap.fromTo('.software-hero-orbit',{scale:.68,opacity:0,rotate:-14},{scale:1,opacity:1,rotate:0,duration:.9,stagger:.12,delay:.36,ease:'back.out(1.3)'});}
       if(route==='contact'){
@@ -708,10 +750,9 @@ function addMobileImageSources(root=document){
       gsap.fromTo(heroImage,{scale:heroScale*1.018},{scale:heroScale,duration:1.35,ease:'power2.out',clearProps:'scale'});
       if(!compact||route==='contact')gsap.to(heroImage,{yPercent:compact?1.2:route==='products'?1.2:route==='cybersecurity'?1.7:3.2,ease:'none',scrollTrigger:{trigger:'.page-hero',start:'top top',end:'bottom top',scrub:true}});
       initEditorialMotion();
-      requestAnimationFrame(()=>ScrollTrigger.refresh());
     });
   }
-  if(gsap&&ScrollTrigger&&!reducedMotion)initHeroMotion();
+  if(gsap&&ScrollTrigger&&!reducedMotion)afterFirstPaint(initHeroMotion);
   let viewportRefreshTimer=0;const refreshViewportGeometry=()=>{clearTimeout(viewportRefreshTimer);viewportRefreshTimer=setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(window.ScrollTrigger)ScrollTrigger.refresh();document.querySelectorAll('.swiper').forEach(node=>node.swiper?.update());})),120);};
   addEventListener('resize',refreshViewportGeometry,{passive:true});addEventListener('orientationchange',refreshViewportGeometry,{passive:true});addEventListener('load',refreshViewportGeometry,{once:true});document.fonts?.ready.then(refreshViewportGeometry);
   if('ResizeObserver'in window){const layoutObserver=new ResizeObserver(refreshViewportGeometry);[...document.querySelectorAll('.page-hero,.home-hero,.securecloud-hero,.site-footer,.cloud-ai-secure')].forEach(node=>layoutObserver.observe(node));}
@@ -826,7 +867,20 @@ function addMobileImageSources(root=document){
   function installOffscreenMotionPause(){
     if(!phaseTenPages.has(route)||reducedMotion||!('IntersectionObserver'in window))return;
     offscreenMotionObserver??=new IntersectionObserver(entries=>entries.forEach(entry=>{entry.target.style.animationPlayState=entry.isIntersecting?'running':'paused';}),{rootMargin:'140px 0px'});
-    document.querySelectorAll('main *').forEach(el=>{if(observedAmbientMotions.has(el))return;const style=getComputedStyle(el);if(style.animationName==='none'||!style.animationIterationCount.split(',').some(value=>value.trim()==='infinite'))return;observedAmbientMotions.add(el);el.style.animationPlayState='paused';offscreenMotionObserver.observe(el);});
+    const nodes=[...document.querySelectorAll('main *')];let cursor=0;
+    const scan=deadline=>{
+      const animated=[];let checked=0;
+      while(cursor<nodes.length&&(deadline.timeRemaining()>4||checked===0)&&checked<36){
+        const el=nodes[cursor++];checked++;
+        if(observedAmbientMotions.has(el))continue;
+        const style=getComputedStyle(el);
+        if(style.animationName==='none'||!style.animationIterationCount.split(',').some(value=>value.trim()==='infinite'))continue;
+        observedAmbientMotions.add(el);animated.push(el);
+      }
+      animated.forEach(el=>{el.style.animationPlayState='paused';offscreenMotionObserver.observe(el);});
+      if(cursor<nodes.length){if('requestIdleCallback'in window)requestIdleCallback(scan,{timeout:700});else setTimeout(()=>scan({timeRemaining:()=>8}),40);}
+    };
+    if('requestIdleCallback'in window)requestIdleCallback(scan,{timeout:700});else setTimeout(()=>scan({timeRemaining:()=>8}),40);
   }
   function initScenes(){
     const hasScenes=$$('.hero-webgl,[data-scene-mark],[data-network-globe]').length>0;
@@ -851,12 +905,13 @@ function addMobileImageSources(root=document){
     $$('.software-app-carousel').forEach(el=>new Swiper(el,{roundLengths:true,slidesPerView:1.08,spaceBetween:14,speed:760,roundLengths:true,grabCursor:true,rewind:true,watchOverflow:true,autoplay:reducedMotion?false:{delay:5600,disableOnInteraction:false,pauseOnMouseEnter:true},pagination:{el:$('.software-app-pagination',el),clickable:true},navigation:{nextEl:$('.software-app-next'),prevEl:$('.software-app-prev')},breakpoints:{540:{slidesPerView:1.55,spaceBetween:16},760:{slidesPerView:2.1,spaceBetween:18},1100:{slidesPerView:3,spaceBetween:20},1440:{slidesPerView:3.15,spaceBetween:24}}}));
     $$('.software-sector-carousel').forEach(el=>new Swiper(el,{roundLengths:true,slidesPerView:1.08,spaceBetween:14,speed:780,grabCursor:true,rewind:true,watchOverflow:true,navigation:{nextEl:$('.software-sector-next'),prevEl:$('.software-sector-prev')},breakpoints:{540:{slidesPerView:1.7,spaceBetween:15},760:{slidesPerView:2.4,spaceBetween:18},1100:{slidesPerView:3.4,spaceBetween:20},1500:{slidesPerView:4,spaceBetween:22}}}));
   }
-  initScenes();initSwipers();installOffscreenMotionPause();
+  initScenes();initSwipers();
+  afterFirstPaint(()=>{installHomeVisibilityFallback();initPremiumSectionInteractions();installOffscreenMotionPause();});
   function refreshHome(){
     if(window.ScrollTrigger)ScrollTrigger.getAll().forEach(t=>t.kill());
     $$('.hero-webgl,[data-scene-mark] canvas,[data-network-globe]').forEach(canvas=>canvas._destroy?.());
     $$('.portfolio-swiper,.saas-carousel,.industry-carousel,.solutions-sector-carousel,.software-app-carousel,.software-sector-carousel').forEach(el=>el.swiper?.destroy(true,true));
-    renderContent();setCopy();addMobileImageSources(document);installCompanyReveals();initPremiumSectionInteractions();initScenes();initSwipers();installOffscreenMotionPause();if(!reducedMotion)initHeroMotion();
+    renderContent(true);setCopy();addMobileImageSources(document);installCompanyReveals();initPremiumSectionInteractions();initScenes();initSwipers();installOffscreenMotionPause();if(!reducedMotion)initHeroMotion();
     if(window.ScrollTrigger)ScrollTrigger.refresh();
   }
   $$('.language-option').forEach(button=>button.addEventListener('click',()=>{lang=button.dataset.lang;localStorage.setItem('aznavo-lang',lang);const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState({},'',u);refreshHome();}));
