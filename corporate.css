@@ -1591,3 +1591,8 @@ body[data-page="cybersecurity"] .page-hero .hero-image{transform-origin:77% 50%;
 @media(max-width:760px){body[data-page="cybersecurity"] .page-hero .hero-image{object-fit:cover;object-position:center bottom;mask-image:none}}
 .cyber-art-orbit{bottom:20%}
 @media(max-width:760px){.cyber-art-orbit{bottom:20%}}
+/* Dynamic page text and sections are hydrated by site.js. Keep the empty
+   hero copy/footer out of the first paint so their hydration cannot shift CLS. */
+body:not(.site-ready) .page-hero .hero-content,
+body:not(.site-ready) .home-hero .hero-content,
+body:not(.site-ready) .site-footer{visibility:hidden}

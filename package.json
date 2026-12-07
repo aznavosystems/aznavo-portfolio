@@ -11,6 +11,7 @@
     "vendor:build": "node scripts/build-vendor.js",
     "assets:convert": "node scripts/convert-brand-assets.js",
     "audit:encoding": "node scripts/audit-encoding.js",
+    "test:upstash:isolated": "node --env-file-if-exists=.env.local scripts/test-upstash-isolated.cjs",
     "audit:encoding:browser": "node tests/encoding-browser-proof.js",
     "test:e2e": "node tests/e2e.js",
     "test:home": "node tests/home-final.js && node tests/transition-check.js && node tests/cursor-check.js"

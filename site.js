@@ -1,7 +1,46 @@
-import Lenis from './assets/vendor/lenis/lenis.mjs';
-import * as THREE from './assets/vendor/three/three.module.js';
-import Swiper from './assets/vendor/swiper/swiper-bundle.mjs';
 import { installSharedFooter } from './footer-component.js';
+
+let THREE, Swiper;
+let threeModulePromise, swiperModulePromise;
+const loadThree = () => threeModulePromise ||= import('./assets/vendor/three/three.module.js').then(module => (THREE = module));
+const loadSwiper = () => swiperModulePromise ||= import('./assets/vendor/swiper/swiper-bundle.mjs').then(module => (Swiper = module.default));
+const mobileImageVariants = {
+  'assets/brand-home/securecloud-premium.webp':['assets/responsive/securecloud-premium-mobile.webp',960],
+  'assets/brand-home/expertise-artificial-intelligence-3d.webp':['assets/responsive/expertise-artificial-intelligence-3d-mobile.webp',700],
+  'assets/brand-home/expertise-cybersecurity-3d.webp':['assets/responsive/expertise-cybersecurity-3d-mobile.webp',700],
+  'assets/brand-home/expertise-software-saas-3d.webp':['assets/responsive/expertise-software-saas-3d-mobile.webp',700],
+  'assets/brand-home/saas-legal-cutout.webp':['assets/responsive/saas-legal-cutout-mobile.webp',960],
+  'assets/brand-home/saas-accounting-cutout.webp':['assets/responsive/saas-accounting-cutout-mobile.webp',960],
+  'assets/brand-home/saas-medical-cutout.webp':['assets/responsive/saas-medical-cutout-mobile.webp',960],
+  'assets/brand-home/saas-dental-cutout.webp':['assets/responsive/saas-dental-cutout-mobile.webp',960],
+  'assets/brand-home/saas-rental-cutout.webp':['assets/responsive/saas-rental-cutout-mobile.webp',960],
+  'assets/brand-home/saas-training-cutout.webp':['assets/responsive/saas-training-cutout-mobile.webp',960],
+  'assets/software-saas/saas-pharmacy-3d.webp':['assets/responsive/saas-pharmacy-3d-mobile.webp',960],
+  'assets/software-saas/saas-real-estate-3d.webp':['assets/responsive/saas-real-estate-3d-mobile.webp',960],
+  'assets/software-saas/saas-logistics-3d.webp':['assets/responsive/saas-logistics-3d-mobile.webp',960],
+  'assets/software-saas/saas-ai-hotel-3d.webp':['assets/responsive/saas-ai-hotel-3d-mobile.webp',960],
+  'assets/software-saas/saas-newmedica-3d.webp':['assets/responsive/saas-newmedica-3d-mobile.webp',960],
+  'assets/software-saas/saas-newmedica-suite-3d.webp':['assets/responsive/saas-newmedica-suite-3d-mobile.webp',960],
+  'assets/brand-home/expertise-cloud-infrastructure-3d.webp':['assets/responsive/expertise-cloud-infrastructure-3d-mobile.webp',700],
+  'assets/brand-home/expertise-ocr-automation-3d.webp':['assets/responsive/expertise-ocr-automation-3d-mobile.webp',700],
+  'assets/brand-home/expertise-network-engineering-3d.webp':['assets/responsive/expertise-network-engineering-3d-mobile.webp',700],
+  'assets/brand-home/commitment-data-protection.webp':['assets/responsive/commitment-data-protection-mobile.webp',520],
+  'assets/brand-home/commitment-software-quality.webp':['assets/responsive/commitment-software-quality-mobile.webp',520],
+  'assets/brand-home/commitment-continuous-innovation.webp':['assets/responsive/commitment-continuous-innovation-mobile.webp',520],
+  'assets/brand-home/commitment-scalability.webp':['assets/responsive/commitment-scalability-mobile.webp',520],
+  'assets/software-saas/software-benefit-rocket.webp':['assets/responsive/software-benefit-rocket-mobile.webp',960],
+  'assets/brand-v5/contact-architecture-v3.webp':['assets/responsive/contact-architecture-v3-mobile.webp',960]
+};
+function addMobileImageSources(root=document){
+  root.querySelectorAll('img[src]').forEach(img=>{
+    const original=(img.getAttribute('src')||'').replace(/^\//,'');
+    const variant=mobileImageVariants[original];
+    if(!variant||img.closest('picture[data-responsive-image]'))return;
+    const picture=document.createElement('picture');picture.dataset.responsiveImage='true';picture.style.display='contents';
+    const source=document.createElement('source');source.media='(max-width: 760px)';source.srcset=variant[0];
+    img.before(picture);picture.append(source,img);
+  });
+}
 
 (() => {
   installSharedFooter();
@@ -446,7 +485,7 @@ import { installSharedFooter } from './footer-component.js';
     }),{rootMargin:'0px 0px -6% 0px',threshold:.08});
     targets.forEach(node=>contactRevealObserver.observe(node));
   }
-  setCopy(); renderContent(); setCopy(); installCompanyReveals(); installContactReveals();
+  setCopy(); renderContent(); setCopy(); addMobileImageSources(document); document.body.classList.add('site-ready'); installCompanyReveals(); installContactReveals();
   // Pause decorative CSS loops when a page section is well outside the viewport.
   // ScrollTrigger continues to own the scroll-linked motion and reduced-motion
   // users never receive the continuous loops in the first place.
@@ -676,12 +715,22 @@ import { installSharedFooter } from './footer-component.js';
   let viewportRefreshTimer=0;const refreshViewportGeometry=()=>{clearTimeout(viewportRefreshTimer);viewportRefreshTimer=setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(window.ScrollTrigger)ScrollTrigger.refresh();document.querySelectorAll('.swiper').forEach(node=>node.swiper?.update());})),120);};
   addEventListener('resize',refreshViewportGeometry,{passive:true});addEventListener('orientationchange',refreshViewportGeometry,{passive:true});addEventListener('load',refreshViewportGeometry,{once:true});document.fonts?.ready.then(refreshViewportGeometry);
   if('ResizeObserver'in window){const layoutObserver=new ResizeObserver(refreshViewportGeometry);[...document.querySelectorAll('.page-hero,.home-hero,.securecloud-hero,.site-footer,.cloud-ai-secure')].forEach(node=>layoutObserver.observe(node));}
-  // Lenis uses native wheel/touch input and stays disabled for reduced-motion users.
+  // Native scrolling is available immediately. Hydrate Lenis after first paint.
   if (!reducedMotion) {
-    const lenis = new Lenis({ duration: 1.12, smoothWheel: true, touchMultiplier: 1.15 });
-    if (gsap) gsap.ticker.add(time => lenis.raf(time * 1000)); else { const tick = t => { lenis.raf(t); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-    if (gsap) gsap.ticker.lagSmoothing(0);
-    if (ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
+    const initLenis = async () => {
+      try {
+        const { default: Lenis } = await import('./assets/vendor/lenis/lenis.mjs');
+        if (document.hidden || reducedMotion) return;
+        const lenis = new Lenis({ duration: 1.12, smoothWheel: true, touchMultiplier: 1.15 });
+        if (gsap) gsap.ticker.add(time => lenis.raf(time * 1000));
+        else { const tick = t => { lenis.raf(t); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+        if (gsap) gsap.ticker.lagSmoothing(0);
+        if (ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
+        window.__aznavoLenis = lenis;
+      } catch (error) { console.warn('Smooth scrolling module unavailable; native scrolling remains active.', error); }
+    };
+    const scheduleLenis = () => ('requestIdleCallback' in window ? requestIdleCallback(initLenis, { timeout: 1800 }) : setTimeout(initLenis, 350));
+    if (document.readyState === 'complete') scheduleLenis(); else addEventListener('load', scheduleLenis, { once: true });
   }
 
   function webgl(canvas, initialScene) {
@@ -780,11 +829,21 @@ import { installSharedFooter } from './footer-component.js';
     document.querySelectorAll('main *').forEach(el=>{if(observedAmbientMotions.has(el))return;const style=getComputedStyle(el);if(style.animationName==='none'||!style.animationIterationCount.split(',').some(value=>value.trim()==='infinite'))return;observedAmbientMotions.add(el);el.style.animationPlayState='paused';offscreenMotionObserver.observe(el);});
   }
   function initScenes(){
-    $$('.hero-webgl').forEach(el => webgl(el, el.dataset.scene));
-    $$('[data-scene-mark]').forEach(el => webgl($('.scene-canvas',el),el.dataset.sceneMark));
-    if(route==='solutions')$$('[data-network-globe]').forEach(networkGlobe);
+    const hasScenes=$$('.hero-webgl,[data-scene-mark],[data-network-globe]').length>0;
+    if(!hasScenes||reducedMotion)return;
+    const start=async()=>{
+      try{await loadThree();}
+      catch(error){console.warn('3D scene module unavailable; the supplied artwork remains visible.',error);return;}
+      $$('.hero-webgl').forEach(el=>el.isConnected&&webgl(el,el.dataset.scene));
+      $$('[data-scene-mark]').forEach(el=>el.isConnected&&webgl($('.scene-canvas',el),el.dataset.sceneMark));
+      if(route==='solutions')$$('[data-network-globe]').forEach(el=>el.isConnected&&networkGlobe(el));
+    };
+    if(matchMedia('(max-width: 760px)').matches&&'requestIdleCallback'in window)requestIdleCallback(start,{timeout:2200});
+    else start();
   }
-  function initSwipers(){
+  async function initSwipers(){
+  if(!document.querySelector('.portfolio-swiper,.saas-carousel,.industry-carousel,.solutions-sector-carousel,.software-app-carousel,.software-sector-carousel'))return;
+  try{await loadSwiper();}catch(error){console.warn('Carousel module unavailable; content remains accessible.',error);return;}
   $$('.portfolio-swiper').forEach(el => new Swiper(el,{roundLengths:true, slidesPerView:1.08, spaceBetween:16, speed:700, grabCursor:true, pagination:{el:$('.swiper-pagination',el),clickable:true}, navigation:{nextEl:$('.carousel-next',el),prevEl:$('.carousel-prev',el)}, breakpoints:{700:{slidesPerView:2.05,spaceBetween:22},1100:{slidesPerView:3.05,spaceBetween:24}} }));
     $$('.saas-carousel').forEach(el=>new Swiper(el,{roundLengths:true,slidesPerView:1.35,spaceBetween:12,speed:750,grabCursor:true,loop:false,rewind:true,autoplay:reducedMotion?false:{delay:5200,disableOnInteraction:false,pauseOnMouseEnter:true},navigation:{nextEl:$('.saas-next',el),prevEl:$('.saas-prev',el)},breakpoints:{540:{slidesPerView:2.4,spaceBetween:15},760:{slidesPerView:4.4,spaceBetween:13},920:{slidesPerView:5,spaceBetween:12},1100:{slidesPerView:5,spaceBetween:16}}}));
     $$('.industry-carousel').forEach(el=>new Swiper(el,{roundLengths:true,slidesPerView:1.12,spaceBetween:14,speed:720,grabCursor:true,rewind:true,navigation:{nextEl:$('.industry-next'),prevEl:$('.industry-prev')},breakpoints:{540:{slidesPerView:2.05,spaceBetween:15},760:{slidesPerView:2.6,spaceBetween:17},1100:{slidesPerView:3.35,spaceBetween:20},1500:{slidesPerView:4,spaceBetween:22}}}));
@@ -797,7 +856,7 @@ import { installSharedFooter } from './footer-component.js';
     if(window.ScrollTrigger)ScrollTrigger.getAll().forEach(t=>t.kill());
     $$('.hero-webgl,[data-scene-mark] canvas,[data-network-globe]').forEach(canvas=>canvas._destroy?.());
     $$('.portfolio-swiper,.saas-carousel,.industry-carousel,.solutions-sector-carousel,.software-app-carousel,.software-sector-carousel').forEach(el=>el.swiper?.destroy(true,true));
-    renderContent();setCopy();installCompanyReveals();initPremiumSectionInteractions();initScenes();initSwipers();installOffscreenMotionPause();if(!reducedMotion)initHeroMotion();
+    renderContent();setCopy();addMobileImageSources(document);installCompanyReveals();initPremiumSectionInteractions();initScenes();initSwipers();installOffscreenMotionPause();if(!reducedMotion)initHeroMotion();
     if(window.ScrollTrigger)ScrollTrigger.refresh();
   }
   $$('.language-option').forEach(button=>button.addEventListener('click',()=>{lang=button.dataset.lang;localStorage.setItem('aznavo-lang',lang);const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState({},'',u);refreshHome();}));
