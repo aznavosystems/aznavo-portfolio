@@ -1,0 +1,21 @@
+/* Products catalogue artwork: larger, consistent image panels without cropping. */
+body[data-page="products"] .product-catalog-art {
+  height: clamp(176px, 14vw, 202px);
+  background:
+    radial-gradient(ellipse at 50% 76%, rgba(49, 151, 234, .94) 0%, rgba(16, 83, 148, .96) 47%, #082b53 100%);
+}
+
+body[data-page="products"] .product-catalog-art img {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 760px) {
+  body[data-page="products"] .product-catalog-art {
+    height: clamp(190px, 49vw, 220px);
+  }
+}

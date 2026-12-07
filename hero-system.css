@@ -1,0 +1,168 @@
+/* Shared banner geometry and composition for AZNAVO primary pages. */
+:root {
+  --az-hero-height: 460px;
+  --az-hero-gutter: clamp(18px, 4vw, 44px);
+}
+
+@media (min-width: 901px) and (max-width: 1199px) {
+  :root { --az-hero-height: clamp(460px, calc(661.87px - 14.778vw), 520px); }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  :root { --az-hero-height: 520px; }
+}
+
+@media (max-width: 600px) {
+  :root { --az-hero-height: clamp(520px, calc(691.43px - 28.571vw), 580px); }
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) {
+  box-sizing: border-box;
+  height: var(--az-hero-height);
+  min-height: var(--az-hero-height);
+  max-height: var(--az-hero-height);
+  align-items: center;
+  transition-property: color, background-color, opacity;
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) > .hero-content.wrap {
+  width: min(1240px, calc(100% - 2 * var(--az-hero-gutter)));
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-block: 0;
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) .hero-content h1 {
+  max-width: 760px;
+  margin: 12px 0 10px;
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) .hero-lead {
+  max-width: 620px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.48;
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) .hero-actions .button {
+  min-height: 48px;
+  padding-inline: clamp(14px, 1.4vw, 20px);
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) > .hero-image {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: none;
+}
+
+body:is(
+  [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+  [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+  [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+  [data-page="company"], [data-page="contact"], [data-page="product"]
+) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) > .hero-image-shade {
+  background:
+    linear-gradient(90deg, rgba(2, 17, 39, .88) 0%, rgba(2, 18, 40, .74) 36%, rgba(2, 18, 40, .28) 68%, rgba(2, 17, 39, .06) 100%),
+    linear-gradient(180deg, rgba(2, 17, 39, .24) 0%, transparent 46%, rgba(2, 17, 39, .16) 100%);
+}
+
+body[data-page="cybersecurity"] .page-hero > .hero-image {
+  object-position: center center;
+  filter: saturate(1.14) brightness(1.1);
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  body:is(
+    [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+    [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+    [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+    [data-page="company"], [data-page="contact"], [data-page="product"]
+  ) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) .hero-content h1 {
+    font-size: clamp(34px, 4.2vw, 48px);
+  }
+}
+
+@media (max-width: 600px) {
+  body:is(
+    [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+    [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+    [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+    [data-page="company"], [data-page="contact"], [data-page="product"]
+  ) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) .hero-content h1 {
+    font-size: clamp(31px, 7.5vw, 42px);
+  }
+
+  body:is(
+    [data-page="home"], [data-page="solutions"], [data-page="securecloud"],
+    [data-page="software-saas"], [data-page="ia-ocr"], [data-page="products"],
+    [data-page="industries"], [data-page="cybersecurity"], [data-page="cloud"],
+    [data-page="company"], [data-page="contact"], [data-page="product"]
+  ) :is(.home-hero, .page-hero, .securecloud-hero, .product-hero) .hero-actions .button {
+    width: auto;
+    min-width: min(220px, 100%);
+    max-width: 100%;
+  }
+
+  body[data-page="cybersecurity"] .page-hero > .hero-image {
+    object-position: center 58%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 64%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 64%, #000 100%);
+  }
+}
+
+@media (max-width: 360px) {
+  body[data-page="cybersecurity"] .page-hero > .hero-image {
+    object-fit: fill;
+  }
+}
+
+.page-hero picture.hero-picture{position:absolute;inset:0;display:block}

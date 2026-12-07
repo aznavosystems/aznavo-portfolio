@@ -1,0 +1,43 @@
+/* Shared premium footer surface for every AZNAVO corporate and product page. */
+.site-footer{position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,4vw,54px) 0 0;background:linear-gradient(155deg,#071b3a 0%,#06152f 58%,#041126 100%);color:#e7f1ff}
+.site-footer:before{position:absolute;z-index:-1;inset:0;content:"";pointer-events:none;background:radial-gradient(ellipse at 14% 12%,#167bd51c,transparent 36%),radial-gradient(ellipse at 92% 78%,#168ee51a,transparent 34%),linear-gradient(130deg,transparent 30%,#3285dc0a 52%,transparent 72%)}
+.site-footer .footer-main{position:relative;display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(150px,.9fr) minmax(145px,.85fr) minmax(250px,1.25fr);grid-template-areas:"brand solutions navigation touch";align-items:start;gap:clamp(22px,2.7vw,42px);width:min(1320px,calc(100% - 64px));margin-inline:auto;padding:clamp(30px,4vw,50px) 0 clamp(26px,3.2vw,40px)}
+.site-footer .footer-brand{grid-area:brand;min-width:0}
+.site-footer .footer-solutions{grid-area:solutions}
+.site-footer .footer-navigation{grid-area:navigation}
+.site-footer .footer-touch{grid-area:touch}
+.site-footer .footer-brand .brand-lockup{display:flex;width:max-content;max-width:100%;height:90px;padding:0;border-radius:0;background:none}
+.site-footer .footer-brand .brand-lockup img{display:block;width:clamp(154px,13vw,172px);max-width:100%;height:auto;max-height:none;object-fit:contain}
+.site-footer .footer-brand>p{max-width:310px;margin:16px 0 19px;color:#c0d0e5;font-size:14px;line-height:1.65}
+.site-footer .footer-social{display:flex;gap:9px}
+.site-footer .footer-social a{display:grid;place-items:center;width:39px;height:39px;border:1px solid #ffffff35;border-radius:12px;background:#ffffff09;color:#e9f7ff;font-size:14px;font-weight:800;transition:transform .24s ease,border-color .24s ease,background .24s ease,box-shadow .24s ease}
+.site-footer .footer-social a:hover,.site-footer .footer-social a:focus-visible{transform:translateY(-3px);border-color:#69caff;background:#168fff26;box-shadow:0 8px 24px #168fff25}
+.site-footer .footer-column{display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:0}
+.site-footer .footer-column h2{margin:4px 0 13px;color:#8bd8ff;font-size:12px;font-weight:800;letter-spacing:.13em;line-height:1.35;text-transform:uppercase}
+.site-footer .footer-link-list{display:flex;flex-direction:column;align-items:stretch;gap:3px}
+.site-footer .footer-link-list a{display:flex;align-items:center;min-height:34px;padding:5px 0;color:#c9d8e9;font-size:13px;line-height:1.45;text-decoration:none;transition:color .2s ease,transform .2s ease}
+.site-footer .footer-link-list a:hover,.site-footer .footer-link-list a:focus-visible{transform:translateX(3px);color:#fff}
+.site-footer .footer-touch{padding:18px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#ffffff10,#ffffff05);box-shadow:0 16px 42px #020b1a2b}
+.site-footer .footer-touch h2{margin:0 0 8px;color:#fff;font-size:16px;font-weight:750;letter-spacing:-.02em;line-height:1.35;text-transform:none}
+.site-footer .footer-touch>span{display:block;max-width:34ch;color:#bdcde1;font-size:13px;line-height:1.55}
+.site-footer .footer-newsletter{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:9px;width:100%;max-width:none;margin:16px 0 0}
+.site-footer .footer-newsletter input{display:block;width:100%;min-width:0;height:50px;padding:0 15px;border:1px solid #ffffff36;border-radius:13px;background:#04132ba8;color:#fff;font-size:14px;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.site-footer .footer-newsletter input::placeholder{color:#afc3dc;opacity:1}
+.site-footer .footer-newsletter input:focus{outline:0;border-color:#59c3ff;background:#061a37;box-shadow:0 0 0 3px #26aaff30}
+.site-footer .footer-newsletter button{display:grid;place-items:center;width:50px;height:50px;border:1px solid #59baff;border-radius:13px;background:linear-gradient(145deg,#168fff,#0860c2);color:white;cursor:pointer;box-shadow:0 7px 19px #087cf03b;transition:transform .24s ease,box-shadow .24s ease,filter .24s ease}
+.site-footer .footer-newsletter button:hover,.site-footer .footer-newsletter button:focus-visible{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 11px 24px #087cf05c}
+.site-footer .footer-newsletter .arrow-icon{width:20px;height:20px}
+.site-footer .footer-newsletter-status{grid-column:1/-1;min-height:1em;margin:0;color:#cceaff;font-size:12px;line-height:1.45}
+.site-footer .footer-bottom{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(1320px,calc(100% - 64px));margin-inline:auto;padding:17px 0 21px;border-top:1px solid #ffffff21;color:#aec0d6;font-size:12px;line-height:1.5}
+.site-footer .footer-bottom nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.site-footer .footer-bottom a{color:#c0d0e3;text-decoration:none;transition:color .2s ease}
+.site-footer .footer-bottom a:hover,.site-footer .footer-bottom a:focus-visible{color:#fff}
+.site-footer .footer-legal-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px clamp(14px,2vw,24px);width:min(760px,60%);min-width:0}
+.site-footer .footer-legal-notes p{min-width:0;max-width:48ch;margin:0;color:#9fb3cc;font-size:11px;line-height:1.55;text-wrap:pretty}
+.site-footer :is(a,button,input):focus-visible{outline:2px solid #65caff;outline-offset:3px}
+@media(max-width:1100px){.site-footer .footer-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brand touch" "solutions navigation";gap:28px 34px;width:calc(100% - 56px);padding-block:32px 30px}.site-footer .footer-brand>p{max-width:38ch}.site-footer .footer-touch{align-self:start}.site-footer .footer-bottom{width:calc(100% - 56px)}.site-footer .footer-legal-notes{width:100%}}
+.site-footer .footer-brand .brand-lockup img{width:clamp(154px,13vw,172px)}
+@media(max-width:600px){.site-footer{padding-top:14px}.site-footer .footer-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "solutions" "navigation" "touch";gap:20px;width:calc(100% - 32px);padding-block:24px 25px}.site-footer .footer-brand .brand-lockup{height:78px}.site-footer .footer-brand .brand-lockup img{width:156px}.site-footer .footer-brand>p{max-width:38ch;margin:12px 0 15px;font-size:14px;line-height:1.65}.site-footer .footer-social a{width:40px;height:40px}.site-footer .footer-column:not(.footer-touch){padding:16px;border:1px solid #ffffff1e;border-radius:16px;background:linear-gradient(140deg,#ffffff0c,#ffffff04)}.site-footer .footer-column h2{margin:0 0 12px;font-size:12px}.site-footer .footer-link-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px}.site-footer .footer-link-list a{min-width:0;min-height:40px;padding:6px 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.site-footer .footer-touch{padding:18px;border-radius:17px}.site-footer .footer-touch h2{font-size:17px}.site-footer .footer-touch>span{font-size:13px}.site-footer .footer-newsletter{grid-template-columns:minmax(0,1fr) 50px;gap:9px;margin-top:14px}.site-footer .footer-newsletter input,.site-footer .footer-newsletter button{height:50px}.site-footer .footer-newsletter button{width:50px}.site-footer .footer-bottom{flex-direction:column;align-items:flex-start;gap:12px;width:calc(100% - 32px);padding:16px 0 19px;font-size:12px}.site-footer .footer-legal-notes{grid-template-columns:1fr;gap:8px}}
+@media(max-width:360px){.site-footer .footer-main,.site-footer .footer-bottom{width:calc(100% - 28px)}.site-footer .footer-main{gap:17px;padding-top:21px}.site-footer .footer-column:not(.footer-touch),.site-footer .footer-touch{padding:14px}.site-footer .footer-link-list{column-gap:9px}.site-footer .footer-link-list a{font-size:12px}.site-footer .footer-bottom nav{gap:8px 12px}}
+@media(max-width:430px){.site-footer .footer-cta-band{grid-template-columns:minmax(0,1fr);row-gap:10px}.site-footer .footer-cta-band>.button{width:100%;min-height:48px;padding-inline:16px;white-space:nowrap;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.site-footer *, .site-footer *::before, .site-footer *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
