@@ -134,7 +134,9 @@ async function main() {
       const lang = relative.startsWith('fr/') ? 'fr' : 'en';
       const url = new URL(relative, `${origin}/`);
       url.searchParams.set('lang', lang);
-      const pageResponse = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      // Vercel's shared 2-core build workers can take longer to execute the
+      // full page scripts during localized pre-rendering than a local browser.
+      const pageResponse = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 90000 });
       if (!pageResponse?.ok()) throw new Error(`Cannot render ${relative} (HTTP ${pageResponse?.status()})`);
       await page.waitForFunction(() => document.body.classList.contains('site-ready') && document.querySelector('#page-content'), null, { timeout: 30000 });
       const rendered = await page.locator('#page-content').evaluate((container, stableIdPrefix) => {
