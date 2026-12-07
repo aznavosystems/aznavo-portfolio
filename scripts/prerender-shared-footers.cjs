@@ -7,7 +7,19 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 let origin = process.env.AZNAVO_PRERENDER_BASE_URL || '';
 const chromePath = process.env.CHROME_PATH;
+let chromeArgs = ['--no-sandbox'];
 let ownedServer;
+if (process.env.AZNAVO_CHROME_ARGS) {
+  try {
+    const parsedArgs = JSON.parse(process.env.AZNAVO_CHROME_ARGS);
+    if (!Array.isArray(parsedArgs) || parsedArgs.some(argument => typeof argument !== 'string')) {
+      throw new Error('AZNAVO_CHROME_ARGS must be a JSON array of strings.');
+    }
+    chromeArgs = [...new Set([...parsedArgs, '--no-sandbox'])];
+  } catch (error) {
+    throw new Error('Invalid AZNAVO_CHROME_ARGS configuration.', { cause: error });
+  }
+}
 const mimeTypes = {
   '.avif': 'image/avif', '.css': 'text/css; charset=utf-8', '.gif': 'image/gif',
   '.html': 'text/html; charset=utf-8', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg',
@@ -91,7 +103,7 @@ async function main() {
     browser = await chromium.launch({
       headless: true,
       ...(chromePath ? { executablePath: chromePath } : {}),
-      args: ['--no-sandbox']
+      args: chromeArgs
     });
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const response = await page.goto(`${origin}/contact.html?lang=en`, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -144,6 +156,8 @@ async function main() {
           }
           wrapper.id = stableId;
         });
+        // Width and spacing on slides depend on the browser's current viewport.
+        clone.querySelectorAll('.swiper-wrapper, .swiper-slide').forEach(node => node.removeAttribute('style'));
         clone.querySelectorAll('[style]').forEach(node => {
           ['opacity', 'transform', 'translate', 'rotate', 'scale', 'visibility', 'clip-path', 'filter', 'animation-play-state', 'cursor'].forEach(property => node.style.removeProperty(property));
           if (!node.getAttribute('style')?.trim()) node.removeAttribute('style');
