@@ -188,9 +188,10 @@ body[data-page="software-saas"] .software-app-card figure img {
   body[data-page="products"] .product-catalog-copy { padding: 14px 16px 16px; }
   body[data-page="products"] .product-catalog-copy p { min-height: 0; font-size: 15px; line-height: 1.5; }
   body[data-page="products"] .product-catalog-title-row h3 { font-size: 19px !important; }
-  body[data-page="products"] .products-benefit-inner { grid-template-columns: 1fr; gap: 8px; }
-  body[data-page="products"] .products-benefit { display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: center; min-height: 0; padding: 12px; }
-  body[data-page="products"] .products-benefit p { font-size: 15px; }
+  body[data-page="products"] .products-benefit-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  body[data-page="products"] .products-benefit { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 0; padding: 12px; }
+  body[data-page="products"] .products-benefit img { display: block; flex: 0 0 36px; width: 36px; height: 36px; }
+  body[data-page="products"] .products-benefit p { flex: 1 1 auto; min-width: 0; margin: 0; font-size: clamp(13px, 3.6vw, 15px); line-height: 1.38; }
 
   body[data-page="industries"] .industry-benefits { grid-template-columns: 1fr; gap: 8px; }
   body[data-page="industries"] .industry-benefit { display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: center; min-height: 0; padding: 13px; border-left: 0; border-bottom: 1px solid rgba(115,154,194,.2); text-align: left; }
@@ -291,6 +292,63 @@ body[data-page] main [class*="card"] p {
   max-width: none;
   min-width: 0;
   overflow-wrap: normal;
+}
+
+/* iPhone text columns need natural wrapping: justification and auto-hyphenation
+   amplify gaps and split short labels when a card has a constrained inner track. */
+@media (max-width: 650px) {
+  body[data-page] main p,
+  body[data-page] main :is([class*="description"], [class*="subtitle"], [class*="lead"], [class*="copy"]) {
+    text-align: left;
+    text-align-last: left;
+    text-justify: auto;
+    hyphens: manual;
+    -webkit-hyphens: manual;
+    word-spacing: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  body[data-page="home"] .content-section[data-section="industries"] .home-section-heading {
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+  }
+  body[data-page="home"] .content-section[data-section="industries"] .home-section-heading > div:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+  body[data-page="home"] .content-section[data-section="industries"] .home-section-heading h2 {
+    width: 100%;
+    max-width: none;
+    text-wrap: balance;
+  }
+  body[data-page="home"] .content-section[data-section="industries"] .industry-heading-actions {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  body[data-page="home"] .content-section[data-section="industries"] .industry-heading-actions > .text-link {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    white-space: nowrap;
+  }
+  body[data-page="home"] .content-section[data-section="industries"] .industry-carousel-controls {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 820px) {
+  body[data-page="products"] .products-benefit-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 374px) {
+  body[data-page="products"] .products-benefit-inner { grid-template-columns: minmax(0, 1fr); }
 }
 
 @supports not (text-wrap: balance) {
