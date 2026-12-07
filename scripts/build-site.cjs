@@ -34,6 +34,53 @@ async function main() {
   }
 
   run(process.execPath, [path.join(root, 'scripts', 'prerender-shared-footers.cjs')], buildEnv);
+
+  // Vercel serves only the configured output directory. Assemble an explicit
+  // allowlist of runtime files so build scripts, package metadata and local
+  // configuration never become public static assets.
+  const outputDir = path.resolve(root, 'dist');
+  if (outputDir !== path.join(root, 'dist')) {
+    throw new Error('Unexpected Vercel output directory.');
+  }
+  fs.rmSync(outputDir, { recursive: true, force: true });
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  const runtimeFiles = fs.readdirSync(root, { withFileTypes: true })
+    .filter(entry => entry.isFile() && /\.(?:js|css|xml|txt|png)$/i.test(entry.name))
+    .map(entry => entry.name)
+    .filter(name => name !== 'dev-server.js');
+  for (const file of runtimeFiles) {
+    fs.copyFileSync(path.join(root, file), path.join(outputDir, file));
+  }
+
+  for (const directory of ['assets', 'img', 'newmedica']) {
+    const source = path.join(root, directory);
+    if (fs.existsSync(source) && fs.statSync(source).isDirectory()) {
+      fs.cpSync(source, path.join(outputDir, directory), { recursive: true });
+    }
+  }
+
+  const mainPages = new Set([
+    'index.html', 'solutions.html', 'securecloud.html', 'software-saas.html',
+    'ia-ocr.html', 'products.html', 'industries.html', 'cybersecurity.html',
+    'cloud-ai.html', 'company.html', 'contact.html'
+  ]);
+  let pageCount = 0;
+  for (const locale of ['', 'en', 'fr']) {
+    const sourceDir = path.join(root, locale);
+    for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+      if (!mainPages.has(entry.name) && !/^product-[\w-]+\.html$/.test(entry.name)) continue;
+      const relative = path.join(locale, entry.name);
+      const target = path.join(outputDir, relative);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(path.join(sourceDir, entry.name), target);
+      pageCount++;
+    }
+  }
+
+  if (pageCount !== 78) throw new Error(`Expected 78 canonical FR/EN pages, found ${pageCount}.`);
+  console.log(`Assembled ${pageCount} canonical pages, ${runtimeFiles.length} root runtime files, and 3 runtime directories into dist.`);
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

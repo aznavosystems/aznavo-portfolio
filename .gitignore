@@ -2,6 +2,7 @@ node_modules/
 .vercel/
 *.log
 artifacts/
+dist/
 .env
 .env.*
 !.env.example
