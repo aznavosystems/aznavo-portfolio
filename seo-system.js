@@ -35,6 +35,11 @@
     const locale = lang === 'fr' ? 'fr_FR' : 'en_US';
     const englishUrl = localUrl('en');
     const frenchUrl = localUrl('fr');
+    const pageKind = document.body.dataset.page || '';
+    const pageTitle = document.querySelector('main h1')?.textContent.trim() || title.replace(/\s*[|–—-]\s*AZNAVO Systems.*$/i, '').trim();
+    const breadcrumbHome = lang === 'fr' ? 'Accueil' : 'Home';
+    const breadcrumbProducts = lang === 'fr' ? 'Produits' : 'Products';
+    const breadcrumbSolutions = lang === 'fr' ? 'Solutions' : 'Solutions';
 
     ensureLink('canonical', '', url);
     ensureLink('alternate', 'en', englishUrl);
@@ -53,14 +58,14 @@
     ensureMeta('twitter:description', description);
     ensureMeta('twitter:image', image);
 
-    const schema = {
-      '@context': 'https://schema.org',
-      '@graph': [
+    const graph = [
         {
           '@type': 'Organization',
           '@id': `${origin}/#organization`,
           name: 'AZNAVO Systems',
           url: `${origin}/`,
+          email: 'aznavosystems@gmail.com',
+          telephone: '+216 26 956 122',
           logo: absolute('assets/brand-home/aznavo-logo.png')
         },
         {
@@ -81,7 +86,37 @@
           isPartOf: { '@id': `${origin}/#website` },
           about: { '@id': `${origin}/#organization` }
         }
-      ]
+    ];
+    const breadcrumbItems = [{ name: breadcrumbHome, item: localUrl(lang).replace(/[^/]+\.html$/, 'index.html') }];
+    if (pageKind === 'product') breadcrumbItems.push({ name: breadcrumbProducts, item: localUrl(lang).replace(/[^/]+\.html$/, 'products.html') });
+    if (pageKind === 'securecloud') breadcrumbItems.push({ name: breadcrumbSolutions, item: localUrl(lang).replace(/[^/]+\.html$/, 'solutions.html') });
+    breadcrumbItems.push({ name: pageTitle, item: url });
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: breadcrumbItems.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        item: item.item
+      }))
+    });
+    if (pageKind === 'product' || pageKind === 'securecloud') {
+      graph.push({
+        '@type': 'SoftwareApplication',
+        '@id': `${url}#software`,
+        name: pageTitle,
+        description,
+        url,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        inLanguage: lang,
+        publisher: { '@id': `${origin}/#organization` }
+      });
+    }
+    const schema = {
+      '@context': 'https://schema.org',
+      '@graph': graph
     };
     let jsonLd = document.querySelector('script[data-aznavo-seo-schema]') || document.querySelector('script[type="application/ld+json"]');
     if (!jsonLd) {

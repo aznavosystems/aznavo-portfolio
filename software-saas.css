@@ -419,6 +419,19 @@ body[data-page="software-saas"] .hero-lead{margin-top:8px}
  .software-process-node img{width:62px;height:62px}
  .software-portfolio-scene{background:radial-gradient(ellipse at 71% 16%,rgba(12,117,199,.48),transparent 34%),linear-gradient(180deg,#03152e 0%,#06477f 24%,#096fb4 34%,#438fca 43%,#8fbfe3 54%,#c7e2f5 68%,#e5f2fc 100%)}
 }
+
+/* Responsive pictures are rendered as display:contents elsewhere. Restore their
+   grid item box here so the intrinsic 3D source size cannot become a 700px track. */
+@media(max-width:760px){
+ .software-capability{grid-template-columns:54px minmax(0,1fr);align-items:center;min-height:126px;}
+ .software-capability picture[data-responsive-image]{display:grid!important;grid-column:1;grid-row:1;place-items:center;width:54px;height:54px;min-width:0;min-height:0;overflow:hidden;}
+ .software-capability picture[data-responsive-image]>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;}
+ .software-capability>img{width:54px;height:54px;max-width:100%;object-fit:contain;object-position:center;justify-self:center;}
+ .software-capability>div{grid-column:2;grid-row:1;min-width:0;}
+}
+@media(max-width:430px){
+ .software-capability-grid{grid-template-columns:minmax(0,1fr);}
+}
 @keyframes software-arrow-nudge-mobile{to{translate:0 4px;opacity:.64}}
 @media(prefers-reduced-motion:reduce){
  .software-app-card figure img,.software-portfolio-scene:before,.software-portfolio-scene:after,.software-process-node img,.software-process-connector{animation:none!important;transition:none!important}

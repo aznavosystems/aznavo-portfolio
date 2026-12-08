@@ -1,0 +1,52 @@
+# AZNAVO Systems
+
+> AZNAVO Systems is a software company based in Tunisia. Its public website presents business software, SaaS, cloud, cybersecurity, artificial intelligence, OCR, products, sectors and company information in English and French.
+
+This file is a concise guide to public website content. It is not a guarantee of search or AI indexing. Use the linked pages as the source of truth for current product descriptions.
+
+## Main pages
+
+- [Home (EN)](https://www.aznavo.com/en/index.html)
+- [Accueil (FR)](https://www.aznavo.com/fr/index.html)
+- [Solutions (EN)](https://www.aznavo.com/en/solutions.html)
+- [Solutions (FR)](https://www.aznavo.com/fr/solutions.html)
+- [SecureCloud (EN)](https://www.aznavo.com/en/securecloud.html)
+- [SecureCloud (FR)](https://www.aznavo.com/fr/securecloud.html)
+- [Software & SaaS (EN)](https://www.aznavo.com/en/software-saas.html)
+- [Software & SaaS (FR)](https://www.aznavo.com/fr/software-saas.html)
+- [AI & OCR (EN)](https://www.aznavo.com/en/ia-ocr.html)
+- [IA & OCR (FR)](https://www.aznavo.com/fr/ia-ocr.html)
+- [Products (EN)](https://www.aznavo.com/en/products.html)
+- [Produits (FR)](https://www.aznavo.com/fr/products.html)
+- [Industries (EN)](https://www.aznavo.com/en/industries.html)
+- [Secteurs (FR)](https://www.aznavo.com/fr/industries.html)
+- [Cybersecurity (EN)](https://www.aznavo.com/en/cybersecurity.html)
+- [Cybersécurité (FR)](https://www.aznavo.com/fr/cybersecurity.html)
+- [Cloud & AI (EN)](https://www.aznavo.com/en/cloud-ai.html)
+- [Cloud & IA (FR)](https://www.aznavo.com/fr/cloud-ai.html)
+- [Company (EN)](https://www.aznavo.com/en/company.html)
+- [Entreprise (FR)](https://www.aznavo.com/fr/company.html)
+- [Contact (EN)](https://www.aznavo.com/en/contact.html)
+- [Contact (FR)](https://www.aznavo.com/fr/contact.html)
+
+## Product pages
+
+- [Accounting (EN)](https://www.aznavo.com/en/product-accounting.html) · [FR](https://www.aznavo.com/fr/product-accounting.html)
+- [AI Hotel (EN)](https://www.aznavo.com/en/product-ai-hotel.html) · [FR](https://www.aznavo.com/fr/product-ai-hotel.html)
+- [AZNAVO One AI (EN)](https://www.aznavo.com/en/product-aznavo-one-ai.html) · [FR](https://www.aznavo.com/fr/product-aznavo-one-ai.html)
+- [CyberTwin (EN)](https://www.aznavo.com/en/product-cybertwin.html) · [FR](https://www.aznavo.com/fr/product-cybertwin.html)
+- [Dental Suite (EN)](https://www.aznavo.com/en/product-dental-suite.html) · [FR](https://www.aznavo.com/fr/product-dental-suite.html)
+- [ERP & CRM (EN)](https://www.aznavo.com/en/product-erp-crm.html) · [FR](https://www.aznavo.com/fr/product-erp-crm.html)
+- [FormaPilot (EN)](https://www.aznavo.com/en/product-formapilot.html) · [FR](https://www.aznavo.com/fr/product-formapilot.html)
+- [Legal Management (EN)](https://www.aznavo.com/en/product-legal-management.html) · [FR](https://www.aznavo.com/fr/product-legal-management.html)
+- [Logistics Platform (EN)](https://www.aznavo.com/en/product-logistics-platform.html) · [FR](https://www.aznavo.com/fr/product-logistics-platform.html)
+- [Medical Practice (EN)](https://www.aznavo.com/en/product-medical-practice.html) · [FR](https://www.aznavo.com/fr/product-medical-practice.html)
+- [NewMedica Suite (EN)](https://www.aznavo.com/en/product-newmedica-suite.html) · [FR](https://www.aznavo.com/fr/product-newmedica-suite.html)
+- [NewMedica (EN)](https://www.aznavo.com/en/product-newmedica.html) · [FR](https://www.aznavo.com/fr/product-newmedica.html)
+- [Pharmacy (EN)](https://www.aznavo.com/en/product-pharmacy.html) · [FR](https://www.aznavo.com/fr/product-pharmacy.html)
+- [Real Estate (EN)](https://www.aznavo.com/en/product-real-estate.html) · [FR](https://www.aznavo.com/fr/product-real-estate.html)
+- [Vehicle Rental (EN)](https://www.aznavo.com/en/product-vehicle-rental.html) · [FR](https://www.aznavo.com/fr/product-vehicle-rental.html)
+
+## Discovery
+
+- [XML sitemap](https://www.aznavo.com/sitemap.xml)

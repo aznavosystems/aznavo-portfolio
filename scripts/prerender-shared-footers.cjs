@@ -139,6 +139,14 @@ async function main() {
       const pageResponse = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 90000 });
       if (!pageResponse?.ok()) throw new Error(`Cannot render ${relative} (HTTP ${pageResponse?.status()})`);
       await page.waitForFunction(() => document.body.classList.contains('site-ready') && document.querySelector('#page-content'), null, { timeout: 30000 });
+      await page.waitForFunction(() => [...document.querySelectorAll('script[type="application/ld+json"]')].some(node => node.textContent.includes('BreadcrumbList')), null, { timeout: 15000 });
+      const renderedSchemaText = await page.locator('script[type="application/ld+json"]').first().textContent();
+      let renderedSchema;
+      try { renderedSchema = JSON.parse(renderedSchemaText); }
+      catch { throw new Error(`Invalid rendered JSON-LD in ${relative}`); }
+      if (!renderedSchema['@graph']?.some(item => item['@type'] === 'BreadcrumbList')) {
+        throw new Error(`Missing breadcrumb schema in ${relative}`);
+      }
       const rendered = await page.locator('#page-content').evaluate((container, stableIdPrefix) => {
         const clone = container.cloneNode(true);
         // Swiper generates random wrapper IDs and notification nodes at runtime.
@@ -198,6 +206,10 @@ async function main() {
         ? oldBodyTag.replace(/\bdata-static-lang=(?:"[^"]*"|'[^']*')/i, `data-static-lang="${rendered.lang}"`)
         : oldBodyTag.replace(/>$/, ` data-static-lang="${rendered.lang}">`);
       let next = original.slice(0, localizedBody.index) + newBodyTag + original.slice(localizedBody.index + oldBodyTag.length);
+      const staticSchemaMarkup = `<script type="application/ld+json" data-aznavo-seo-schema>${JSON.stringify(renderedSchema).replace(/</g, '\\u003c')}</script>`;
+      const schemaScriptPattern = /<script\b(?=[^>]*\btype=["']application\/ld\+json["'])[^>]*>[\s\S]*?<\/script>/i;
+      if (!schemaScriptPattern.test(next)) throw new Error(`Missing static JSON-LD script in ${relative}`);
+      next = next.replace(schemaScriptPattern, staticSchemaMarkup);
       const heroRange = getHeroRange(next);
       if (!heroRange) throw new Error(`Missing .page-hero source in ${relative}`);
       next = next.slice(0, heroRange.start) + renderedHero + next.slice(heroRange.end);
