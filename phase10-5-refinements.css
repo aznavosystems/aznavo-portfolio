@@ -488,3 +488,87 @@ body[data-page="cloud"] {
     white-space: nowrap;
   }
 }
+
+/* Phase 24: consistent mobile reading scale across every page and locale. */
+@media (max-width: 650px) {
+  :root {
+    --az-type-h2: clamp(26px, 7vw, 30px);
+    --az-type-h3: clamp(20px, 5.1vw, 22px);
+    --az-type-body: clamp(15px, 4vw, 16px);
+    --az-type-eyebrow: clamp(11px, 2.9vw, 12px);
+  }
+
+  body[data-page] main h2 {
+    font-size: var(--az-type-h2) !important;
+    line-height: 1.15;
+    text-align: left;
+    text-wrap: balance;
+    hyphens: manual;
+    word-break: normal;
+  }
+
+  body[data-page] main h3 {
+    font-size: var(--az-type-h3) !important;
+    line-height: 1.22;
+    text-align: left;
+    text-wrap: balance;
+    hyphens: manual;
+    word-break: normal;
+  }
+
+  body[data-page] main :is(article h3, [class*="card"] h3) {
+    font-size: clamp(18px, 4.7vw, 20px) !important;
+  }
+
+  body[data-page] main p:not([class*="hero"]):not(.mini-eyebrow):not(.visually-hidden) {
+    max-width: 100% !important;
+    min-width: 0;
+    font-size: var(--az-type-body) !important;
+    line-height: 1.5;
+    text-align: left;
+    text-justify: auto;
+    text-wrap: pretty;
+    hyphens: manual;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  body[data-page="home"] .saas-card {
+    height: clamp(158px, 41vw, 178px);
+  }
+  body[data-page="home"] .saas-card figure {
+    height: clamp(96px, 27vw, 112px);
+  }
+  body[data-page="home"] .saas-card h3 {
+    padding: 5px 5px 7px;
+    font-size: clamp(18px, 4.7vw, 20px) !important;
+    line-height: 1.16;
+  }
+
+  body[data-page="home"] .securecloud-benefits li strong {
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 430px) {
+  body[data-page="home"] .expertise-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  body[data-page="home"] .expertise-card {
+    min-height: 0;
+    padding: 16px;
+  }
+  body[data-page="home"] .expertise-card > p {
+    margin-bottom: 8px;
+  }
+  body[data-page="home"] .expertise-features {
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.42;
+  }
+  body[data-page="home"] .expertise-more {
+    font-size: 14px;
+  }
+}
