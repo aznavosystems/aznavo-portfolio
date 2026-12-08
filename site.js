@@ -658,7 +658,7 @@ function addMobileImageSources(root=document){
       gsap.fromTo('.cloud-ai-cta-inner>*',{x:i=>mobile?0:(i===0?-24:24),y:mobile?12:0,opacity:0},{x:0,y:0,opacity:1,duration:.55,stagger:.09,ease:'power3.out',scrollTrigger:trigger('.cloud-ai-cta','top 86%'),onComplete:()=>gsap.set('.cloud-ai-cta-inner>*',{clearProps:'transform,opacity'})});
       gsap.to('.cloud-ai-cta-wave',{backgroundPosition:'4% 78%',ease:'none',scrollTrigger:{trigger:'.cloud-ai-cta',start:'top bottom',end:'bottom top',scrub:true}});
     }else if(route==='software-saas'){
-      const travel=16,trigger=(selector,start='top 82%')=>({trigger:selector,start,once:true});
+      const travel=16,mobile=matchMedia('(max-width:760px)').matches,trigger=(selector,start='top 82%')=>({trigger:selector,start,once:true});
       gsap.fromTo('.software-intro h2',{x:-travel,opacity:0},{x:0,opacity:1,duration:.78,ease:'power3.out',scrollTrigger:trigger('.software-intro')});
       gsap.fromTo('.software-intro>div>p',{x:travel,opacity:0},{x:0,opacity:1,duration:.78,delay:.12,ease:'power3.out',scrollTrigger:trigger('.software-intro')});
       gsap.fromTo('.software-intro-rule',{scaleY:0},{scaleY:1,duration:.82,delay:.12,transformOrigin:'top',ease:'power2.inOut',scrollTrigger:trigger('.software-intro')});
@@ -669,7 +669,7 @@ function addMobileImageSources(root=document){
       gsap.fromTo('.software-portfolio-copy>*',{x:travel,opacity:0},{x:0,opacity:1,duration:.7,stagger:.1,ease:'power3.out',scrollTrigger:trigger('.software-portfolio-scene','top 80%')});
       gsap.fromTo('.software-category',{x:travel*.6,opacity:0},{x:0,opacity:1,duration:.56,stagger:.1,ease:'power2.out',scrollTrigger:trigger('.software-portfolio-scene','top 72%')});
       gsap.fromTo('.software-category',{'--divider-progress':0},{'--divider-progress':1,duration:.62,stagger:.13,ease:'power2.out',scrollTrigger:trigger('.software-portfolio-scene','top 72%')});
-      gsap.fromTo('.software-capability',{x:index=>index%4<2?-travel:travel,y:20,opacity:0,rotateY:index=>index%2?5:-5},{x:0,y:0,opacity:1,rotateY:0,duration:.66,stagger:.065,ease:'power3.out',scrollTrigger:trigger('.software-capabilities','top 82%'),onComplete:()=>gsap.set('.software-capability',{clearProps:'transform,opacity'})});
+      gsap.fromTo('.software-capability',{x:index=>mobile?0:index%4<2?-travel:travel,y:20,opacity:0,rotateY:index=>mobile?0:index%2?5:-5},{x:0,y:0,opacity:1,rotateY:0,duration:.66,stagger:.065,ease:'power3.out',scrollTrigger:trigger('.software-capabilities','top 82%'),onComplete:()=>gsap.set('.software-capability',{clearProps:'transform,opacity'})});
       gsap.fromTo('.software-app-card',{opacity:0},{opacity:1,duration:.62,stagger:.075,ease:'power2.out',scrollTrigger:trigger('.software-apps','top 82%'),onComplete:()=>gsap.set('.software-app-card',{clearProps:'transform,opacity'})});
       gsap.fromTo('.software-sector-card',{y:30,clipPath:'inset(14% 0 0)',opacity:0},{y:0,clipPath:'inset(0 0 0)',opacity:1,duration:.7,stagger:.09,ease:'power2.out',scrollTrigger:trigger('.software-sectors','top 82%'),onComplete:()=>gsap.set('.software-sector-card',{clearProps:'transform,opacity,clipPath'})});
       gsap.to('.software-sector-card img',{yPercent:-5,ease:'none',stagger:.025,scrollTrigger:{trigger:'.software-sectors',start:'top bottom',end:'bottom top',scrub:true}});
