@@ -55,6 +55,10 @@ function getHeroRange(html) {
 
 async function getPageFiles() {
   const files = [];
+  const targetName = process.env.AZNAVO_PRERENDER_TARGET || '';
+  if (targetName && targetName !== 'software-saas.html') {
+    throw new Error('AZNAVO_PRERENDER_TARGET only supports software-saas.html.');
+  }
   for (const folder of ['', 'en', 'fr']) {
     const dir = path.join(root, folder);
     let entries;
@@ -62,6 +66,7 @@ async function getPageFiles() {
     catch { continue; }
     for (const entry of entries) {
       if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+      if (targetName && entry.name !== targetName) continue;
       if (!mainPages.has(entry.name) && !/^product-[\w-]+\.html$/.test(entry.name)) continue;
       files.push(path.join(dir, entry.name));
     }
@@ -179,11 +184,23 @@ async function main() {
       if (path.basename(relative) === 'software-saas.html') {
         const capabilityCards = [...rendered.html.matchAll(/<article\b(?=[^>]*class="[^"]*\bsoftware-capability\b)[^>]*>([\s\S]*?)<\/article>/g)];
         if (capabilityCards.length !== 8) throw new Error(`Expected 8 pre-rendered capability cards in ${relative}, found ${capabilityCards.length}`);
-        const invalidArtwork = capabilityCards.some(([, card]) =>
-          !/<figure class="software-capability-art">[\s\S]*?<img\b[^>]*>/.test(card) ||
-          /<(?:figure|img)\b[^>]*\sstyle=/i.test(card)
-        );
-        if (invalidArtwork) throw new Error(`Capability artwork frame or static sizing is invalid in ${relative}`);
+        const artworkChecks = capabilityCards.map(([, card], index) => {
+          const desktopFrame = /<figure class="software-capability-art software-capability-art--desktop">[\s\S]*?<img\b(?=[^>]*\bwidth="58")(?=[^>]*\bheight="58")[^>]*>/.test(card);
+          const mobileFrame = /<div class="software-capability-mobile-art" aria-hidden="true"><img\b(?=[^>]*\bwidth="320")(?=[^>]*\bheight="320")(?=[^>]*\bsrc="assets\/software-saas\/mobile-capabilities\/[\w-]+-320\.webp")[^>]*>/.test(card);
+          const hasStaticArtworkStyles = /<(?:figure|img|div)\b[^>]*class="software-capability-(?:art software-capability-art--desktop|mobile-art)"[^>]*\sstyle=|<(?:figure|img|div)\b(?=[^>]*class="software-capability-(?:art software-capability-art--desktop|mobile-art)")[^>]*\sstyle=/i.test(card);
+          return { index: index + 1, desktopFrame, mobileFrame, hasStaticArtworkStyles };
+        });
+        const invalidArtwork = artworkChecks.filter(check => !check.desktopFrame || !check.mobileFrame || check.hasStaticArtworkStyles);
+        if (invalidArtwork.length) throw new Error(`Capability artwork frames or intrinsic dimensions are invalid in ${relative}: ${JSON.stringify(invalidArtwork)}`);
+        for (const [, card] of capabilityCards) {
+          const mobileSource = /class="software-capability-mobile-art"[^>]*><img\b[^>]*src="([^"]+)"/.exec(card)?.[1];
+          if (!mobileSource) throw new Error(`Missing dedicated mobile artwork source in ${relative}`);
+          const mobileAsset = path.resolve(root, mobileSource);
+          const assetRelative = path.relative(root, mobileAsset);
+          if (assetRelative.startsWith(`..${path.sep}`) || path.isAbsolute(assetRelative)) throw new Error(`Invalid capability mobile artwork path in ${relative}`);
+          const asset = await fs.stat(mobileAsset).catch(() => null);
+          if (!asset?.isFile() || asset.size < 1000) throw new Error(`Missing or invalid capability mobile artwork ${mobileSource}`);
+        }
       }
       const renderedHero = await page.locator('.page-hero').evaluate(hero => {
         const clone = hero.cloneNode(true);

@@ -33,6 +33,7 @@ const mobileImageVariants = {
 };
 function addMobileImageSources(root=document){
   root.querySelectorAll('img[src]').forEach(img=>{
+    if(img.closest('.software-capability-mobile-art'))return;
     const original=(img.getAttribute('src')||'').replace(/^\//,'');
     const variant=mobileImageVariants[original];
     if(!variant||img.closest('picture[data-responsive-image]'))return;
@@ -355,7 +356,7 @@ function addMobileImageSources(root=document){
     const content=window.SOFTWARE_SAAS_CONTENT,li=lang==='en'?0:1;
     const benefits=content.benefits.cards.map((item,index)=>`<article class="software-benefit-card software-glass-card software-reveal"><img src="assets/brand-home/${item.image}.webp" alt="" loading="lazy"><h3>${escape(dual(item.title))}</h3><p>${escape(dual(item.copy))}</p></article>`).join('');
     const categories=content.portfolio.categories.map((item,index)=>`<article class="software-category software-reveal"><img src="assets/brand-home/${item.image}.webp" alt="" loading="lazy"><div><h3>${escape(dual(item.title))}</h3><p>${escape(dual(item.copy))}</p></div></article>`).join('');
-    const capabilities=content.capabilities.cards.map((item,index)=>`<article class="software-capability software-glass-card software-reveal" style="--card-index:${index}"><figure class="software-capability-art"><img src="assets/brand-home/${item.image}.webp" alt="" loading="lazy"></figure><div><h3>${escape(dual(item.title))}</h3><p>${escape(dual(item.copy))}</p></div><span class="software-capability-index">${String(index+1).padStart(2,'0')}</span></article>`).join('');
+    const capabilities=content.capabilities.cards.map((item,index)=>`<article class="software-capability software-glass-card software-reveal" style="--card-index:${index}"><figure class="software-capability-art software-capability-art--desktop"><img src="assets/brand-home/${item.image}.webp" alt="" width="58" height="58" loading="lazy" decoding="async"></figure><div class="software-capability-mobile-art" aria-hidden="true"><img src="assets/software-saas/mobile-capabilities/${item.image}-320.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></div><div class="software-capability-copy"><h3>${escape(dual(item.title))}</h3><p>${escape(dual(item.copy))}</p></div><span class="software-capability-index">${String(index+1).padStart(2,'0')}</span></article>`).join('');
     const appCards=demos.map((entry,index)=>{
       const src=content.productImages[entry[1]]||'assets/brand-home/expertise-software-saas-3d.webp';
       const name=content.productNames[entry[1]]||[entry[0],entry[0]];
