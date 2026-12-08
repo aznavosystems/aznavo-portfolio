@@ -176,6 +176,15 @@ async function main() {
         clone.dataset.staticContentLang = document.documentElement.lang;
         return { html: clone.outerHTML, lang: document.documentElement.lang };
       }, `${lang}-${path.basename(relative, '.html')}`);
+      if (path.basename(relative) === 'software-saas.html') {
+        const capabilityCards = [...rendered.html.matchAll(/<article\b(?=[^>]*class="[^"]*\bsoftware-capability\b)[^>]*>([\s\S]*?)<\/article>/g)];
+        if (capabilityCards.length !== 8) throw new Error(`Expected 8 pre-rendered capability cards in ${relative}, found ${capabilityCards.length}`);
+        const invalidArtwork = capabilityCards.some(([, card]) =>
+          !/<figure class="software-capability-art">[\s\S]*?<img\b[^>]*>/.test(card) ||
+          /<(?:figure|img)\b[^>]*\sstyle=/i.test(card)
+        );
+        if (invalidArtwork) throw new Error(`Capability artwork frame or static sizing is invalid in ${relative}`);
+      }
       const renderedHero = await page.locator('.page-hero').evaluate(hero => {
         const clone = hero.cloneNode(true);
         if (document.body.dataset.page === 'home') {
