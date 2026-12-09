@@ -1603,4 +1603,16 @@ body:not(.site-ready) .site-footer{display:none}
 
 /* Preserve the compact chevron while meeting the 24px navigation target minimum. */
 @media (min-width: 1001px) { .site-header .nav-disclosure { min-width: 24px; min-height: 24px; flex: none; } }
+
+.product-compare-link{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 24px);margin:0 12px 12px;color:#1769b7;font-size:10px;font-weight:750;line-height:1.3;text-decoration:none;text-underline-offset:3px;transition:color .2s ease,transform .2s ease}
+.product-compare-link>span{display:inline-flex;transition:transform .2s ease}
+.product-compare-link .arrow-icon{width:14px;height:14px}
+.product-compare-link:hover,.product-compare-link:focus-visible{color:#064a95;text-decoration:underline}
+.product-compare-link:hover>span,.product-compare-link:focus-visible>span{transform:translateX(3px)}
+.product-compare-link:focus-visible,.cyber-security-link:focus-visible{outline:2px solid #168af0;outline-offset:3px;border-radius:3px}
+.cyber-security-link{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:12px;color:#1267b5;font-size:12px;font-weight:750;line-height:1.35;text-decoration:none;text-underline-offset:3px;transition:color .2s ease,transform .2s ease}
+.cyber-security-link>span{display:inline-flex;transition:transform .2s ease}
+.cyber-security-link .arrow-icon{width:16px;height:16px}
+.cyber-security-link:hover,.cyber-security-link:focus-visible{color:#064a95;text-decoration:underline}
+.cyber-security-link:hover>span,.cyber-security-link:focus-visible>span{transform:translateX(3px)}
 .home-securecloud-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:19px}.home-securecloud-actions .button{margin:0}.home-securecloud-compare{border:1px solid rgba(255,255,255,.64);background:linear-gradient(120deg,#0758c8,#168fe9 58%,#22a8ec);box-shadow:0 9px 25px rgba(4,50,119,.25);transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.home-securecloud-compare:hover,.home-securecloud-compare:focus-visible{transform:translateY(-3px);filter:saturate(1.12);box-shadow:0 14px 30px rgba(4,50,119,.34)}.home-securecloud-compare .arrow-icon{transition:transform .22s ease}.home-securecloud-compare:hover .arrow-icon,.home-securecloud-compare:focus-visible .arrow-icon{transform:translateX(4px)}
