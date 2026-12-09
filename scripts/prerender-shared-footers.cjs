@@ -115,7 +115,7 @@ async function main() {
     if (!response?.ok()) throw new Error(`Cannot load shared footer source at ${origin} (HTTP ${response?.status()})`);
     await page.waitForFunction(() => document.body.classList.contains('site-ready') && document.querySelector('.site-footer[data-shared-footer="true"]'), null, { timeout: 30000 });
     const canonicalParts = await page.locator('.site-footer').evaluate(footer => {
-      const parts = [...footer.children].filter(node => node.matches('.footer-main, .footer-bottom'));
+      const parts = [...footer.children].filter(node => node.matches('.footer-bottom, .footer-legal-dialog'));
       for (const part of parts) {
         part.querySelectorAll('[data-copy], [data-nav]').forEach(node => { node.textContent = ''; });
         part.querySelectorAll('[data-copy-placeholder]').forEach(node => { node.setAttribute('placeholder', ''); });
@@ -127,8 +127,8 @@ async function main() {
       }
       return parts.map(node => node.outerHTML).join('');
     });
-    if (!canonicalParts.includes('footer-main') || !canonicalParts.includes('footer-bottom')) {
-      throw new Error('The shared footer source did not expose both canonical sections.');
+    if (!canonicalParts.includes('footer-bottom') || !canonicalParts.includes('footer-legal-dialog')) {
+      throw new Error('The shared footer source did not expose its canonical legal sections.');
     }
 
     const files = await getPageFiles();
@@ -247,10 +247,11 @@ async function main() {
         const parsed = new DOMParser().parseFromString(oldFooter, 'text/html');
         const footer = parsed.querySelector('footer.site-footer');
         if (!footer) throw new Error('Could not parse a site footer.');
-        const retained = [...footer.children].filter(node => !node.matches('.footer-main, .footer-bottom'));
+        const retained = [...footer.children].filter(node => !node.matches('.footer-bottom, .footer-legal-dialog'));
         footer.replaceChildren(...retained);
         footer.insertAdjacentHTML('beforeend', sharedParts);
         footer.dataset.sharedFooter = 'true';
+        footer.dataset.legalLinks = 'v1';
         return footer.outerHTML;
       }, { oldFooter: footerMatch[0], sharedParts: canonicalParts });
       const footerRange = /<footer\b(?=[^>]*\bclass=(?:"[^"]*\bsite-footer\b[^"]*"|'[^']*\bsite-footer\b[^']*'))[^>]*>[\s\S]*?<\/footer>/i.exec(next);
