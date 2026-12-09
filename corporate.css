@@ -1603,3 +1603,4 @@ body:not(.site-ready) .site-footer{display:none}
 
 /* Preserve the compact chevron while meeting the 24px navigation target minimum. */
 @media (min-width: 1001px) { .site-header .nav-disclosure { min-width: 24px; min-height: 24px; flex: none; } }
+.home-securecloud-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:19px}.home-securecloud-actions .button{margin:0}.home-securecloud-compare{border:1px solid rgba(255,255,255,.64);background:linear-gradient(120deg,#0758c8,#168fe9 58%,#22a8ec);box-shadow:0 9px 25px rgba(4,50,119,.25);transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.home-securecloud-compare:hover,.home-securecloud-compare:focus-visible{transform:translateY(-3px);filter:saturate(1.12);box-shadow:0 14px 30px rgba(4,50,119,.34)}.home-securecloud-compare .arrow-icon{transition:transform .22s ease}.home-securecloud-compare:hover .arrow-icon,.home-securecloud-compare:focus-visible .arrow-icon{transform:translateX(4px)}
