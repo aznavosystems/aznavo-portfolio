@@ -32,6 +32,7 @@ const server = http.createServer((req, res) => {
   try { pathname = decodeURIComponent(url.pathname); }
   catch { res.writeHead(400); res.end('Bad path'); return; }
   if (pathname === '/') pathname = '/index.html';
+  if (pathname === '/fr/pricing.html' || pathname === '/en/pricing.html') pathname = '/pricing.html';
 
   const file = path.resolve(root, `.${pathname}`);
   const relative = path.relative(root, file);

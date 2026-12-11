@@ -5,6 +5,9 @@
   "functions": {
     "api/contact.js": {
       "maxDuration": 30
+    },
+    "api/pricing-market.js": {
+      "maxDuration": 5
     }
   },
   "headers": [

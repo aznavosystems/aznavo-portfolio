@@ -63,7 +63,7 @@ async function main() {
   const mainPages = new Set([
     'index.html', 'solutions.html', 'securecloud.html', 'software-saas.html',
     'ia-ocr.html', 'products.html', 'industries.html', 'cybersecurity.html',
-    'cloud-ai.html', 'company.html', 'contact.html'
+    'cloud-ai.html', 'company.html', 'contact.html', 'pricing.html'
   ]);
   let pageCount = 0;
   for (const locale of ['', 'en', 'fr']) {
@@ -79,7 +79,13 @@ async function main() {
     }
   }
 
-  if (pageCount !== 78) throw new Error(`Expected 78 canonical FR/EN pages, found ${pageCount}.`);
+  for (const locale of ['en', 'fr']) {
+    const target = path.join(outputDir, locale, 'pricing.html');
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(root, 'pricing.html'), target);
+    pageCount++;
+  }
+  if (pageCount !== 81) throw new Error(`Expected 81 canonical FR/EN pages, found ${pageCount}.`);
   console.log(`Assembled ${pageCount} canonical pages, ${runtimeFiles.length} root runtime files, and 3 runtime directories into dist.`);
 }
 

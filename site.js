@@ -102,6 +102,11 @@ function addMobileImageSources(root=document){
         solutionsPopover.append(link);
       });
     }
+    let pricingNav=nav?.querySelector('[data-nav="pricing"]');
+    if(nav&&!pricingNav){pricingNav=document.createElement('a');pricingNav.dataset.nav='pricing';pricingNav.href='pricing.html';const companyNav=nav.querySelector('[data-nav="company"]');if(companyNav)nav.insertBefore(pricingNav,companyNav);else nav.append(pricingNav);}
+    let pricingFooter=$('.footer-navigation [data-nav="pricing"]');
+    const footerList=$('.footer-navigation .footer-link-list');
+    if(footerList&&!pricingFooter){pricingFooter=document.createElement('a');pricingFooter.dataset.nav='pricing';pricingFooter.href='pricing.html';const companyFooter=footerList.querySelector('[data-nav="company"]');if(companyFooter)footerList.insertBefore(pricingFooter,companyFooter);else footerList.append(pricingFooter);}
     $$('.site-footer .footer-column [data-copy="menuSaas"]').forEach(link=>link.setAttribute('href','software-saas.html'));
     $$('[data-nav]').forEach(a => { const label=a.querySelector('[data-nav-label]'); if(label)label.textContent=tx(a.dataset.nav);else a.textContent=tx(a.dataset.nav); const active = a.dataset.nav === route || (['software-saas','ia-ocr'].includes(route)&&a.dataset.nav==='solutions') || (isProductPage && a.dataset.nav==='products'); a.classList.toggle('active', active); if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const contactCta=$('.header-cta');if(contactCta){if(route==='contact')contactCta.setAttribute('aria-current','page');else contactCta.removeAttribute('aria-current');}
@@ -161,6 +166,23 @@ function addMobileImageSources(root=document){
       const product = $('[name="product"]', contact); const selected = new URLSearchParams(location.search).get('product');
       product.innerHTML = `<option value="">${lang === 'en' ? 'Choose a product or solution' : 'Choisissez un produit ou une solution'}</option>` + catalogProducts.map(item => { const name=dual(item.catalogName||[item.name,item.name]); return `<option value="${escape(item.name)}">${escape(name)}</option>`; }).join('');
       if (selected && [...product.options].some(o => o.value === selected)) product.value = selected;
+      const pricingParams = new URLSearchParams(location.search);
+      const pricingPlan = pricingParams.get('pricingPlan');
+      const pricingCurrency = pricingParams.get('currency');
+      const pricingBilling = pricingParams.get('billing');
+      const pricingAmount = pricingParams.get('amount');
+      if (pricingParams.get('product') === 'SecureCloud' && ['standard','silver','gold','platinum','enterprise'].includes(pricingPlan) && ['TND','EUR','USD'].includes(pricingCurrency) && ['monthly','yearly'].includes(pricingBilling)) {
+        const secureCloudOption = [...product.options].find(option => /securecloud/i.test(option.value));
+        if (secureCloudOption) product.value = secureCloudOption.value;
+        if (inquiry) inquiry.value = translations[lang].formTypes[6];
+        const message = $('[name="message"]', contact);
+        if (message) {
+          const planName = pricingPlan.charAt(0).toUpperCase() + pricingPlan.slice(1);
+          const billingLabel = pricingBilling === 'yearly' ? (lang === 'en' ? 'annual billing' : 'facturation annuelle') : (lang === 'en' ? 'monthly billing' : 'facturation mensuelle');
+          const amountLabel = pricingAmount ? `${pricingAmount} ${pricingCurrency}` : (lang === 'en' ? 'custom quote' : 'sur devis');
+          message.value = lang === 'en' ? `Pricing request — SecureCloud ${planName}, ${billingLabel}, ${amountLabel}.` : `Demande tarifaire — SecureCloud ${planName}, ${billingLabel}, ${amountLabel}.`;
+        }
+      }
       if (new URLSearchParams(location.search).has('demo')) inquiry.value=translations[lang].formTypes[0];
       const email = new URLSearchParams(location.search).get('email'); if(email && $('[name="email"]',contact)) $('[name="email"]',contact).value=email;
     }
